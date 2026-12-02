@@ -6046,6 +6046,14 @@
   /* ===== Блок 2 — бенто (вариант 1) ===== */
   #about-project .row--scenarios-title { border-top: 0; }
   #about-project .row--scenarios-title .col { border-left: 0; }
+  /* «Сценарии жизни» после бенто-блока: заголовок статичный (без выезда
+     из линии) и с отступами как у остальных блоков — ~128px сверху от
+     контента, 31px до карточек. */
+  @media (min-width: 901px) {
+    #about-project .row--scenarios-title { min-height: 0; }
+    #about-project .row--scenarios-title .col-text { padding: 112px var(--space-32) 31px; }
+    #about-project .row--scenarios-title .text-inner { position: static; opacity: 1; padding: 0; }
+  }
   .b2 { padding: 5.5rem 1.6875rem 1rem; display: grid; gap: 1.5rem; }
   .b2-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
   .b2-card {
@@ -8565,7 +8573,9 @@
     // На мобильном текст не анимируем скроллом — он стоит статично под/над
     // фото (см. CSS-брейкпоинт .text-inner) и всегда полностью виден.
     // JS-transform/opacity здесь просто не нужны и мешали бы CSS.
-    if (ROW_FX_MQ.matches) {
+    // .row--scenarios-title теперь стоит статично и на десктопе — после
+    // бенто-блока выезд из линии не нужен, отступы задаёт CSS.
+    if (ROW_FX_MQ.matches || row.classList.contains('row--scenarios-title')) {
       const textInner = row.querySelector('.text-inner');
       if (textInner) { textInner.style.transform = ''; textInner.style.opacity = ''; }
       return;
