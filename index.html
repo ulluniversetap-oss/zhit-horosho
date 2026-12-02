@@ -4064,13 +4064,68 @@
     background: #e9e9e9;
   }
 
-  .offices-map iframe {
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 20rem;
-    border: 0;
+  /* Карта офисов — Leaflet + тайлы OpenStreetMap вместо виджета Яндекса
+     (у виджета вылезали рекламные баннеры). Пины — карточки с логотипами
+     ЖК, как на сайте «А» Бутика в Тильде. Метки — массив POINTS в скрипте
+     «Карта офисов продаж» внизу страницы. */
+  .offices-map { min-height: 20rem; isolation: isolate; }
+  .abm-map__canvas { position: absolute; inset: 0; z-index: 1; }
+  .abm-map .leaflet-container { font-family: inherit; background: #e9e9e9; }
+  .abm-map .leaflet-tile-pane { filter: saturate(0.85) contrast(1.04); }
+
+  .abm-map .leaflet-div-icon.abm-icon { background: transparent; border: 0; }
+  .abm-logo {
+    position: absolute; left: 50%; bottom: 0;
+    transform: translateX(-50%);
+    cursor: pointer;
+    filter: drop-shadow(0 6px 12px rgba(16, 22, 30, 0.25));
+    transition: transform .2s;
   }
+  .abm-logo__card {
+    display: flex; align-items: center; gap: 8px;
+    height: 46px; padding: 0 14px;
+    border-radius: 10px;
+    background: var(--bg, #fff);
+    white-space: nowrap;
+  }
+  .abm-logo__card img { display: block; height: var(--h, 24px); width: auto; }
+  .abm-logo__crop { display: block; overflow: hidden; height: calc(var(--h, 24px) * var(--c, 1)); }
+  .abm-logo__text { font-size: 14px; font-weight: 700; line-height: 1.1; color: #1c1c1a; }
+  .abm-logo::after {
+    content: ''; display: block; width: 0; height: 0; margin: -1px auto 0;
+    border: 9px solid transparent; border-bottom: 0; border-top-color: var(--bg, #fff);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .abm-logo:hover { transform: translateX(-50%) translateY(-3px); }
+  }
+
+  .abm-map .leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 10px 28px rgba(16,22,30,.2); }
+  .abm-map .leaflet-popup-content { margin: 16px 18px; font-size: 14px; line-height: 1.4; color: #1c1c1a; }
+  .abm-map .abm-pop__title { margin: 0 0 4px; font-size: 16px; font-weight: 700; line-height: 1.25; }
+  .abm-map .abm-pop__text { margin: 0 0 10px; line-height: 1.35; color: rgba(28,28,26,.7); }
+  .abm-map .abm-pop__btn {
+    display: inline-block; padding: 8px 14px; border-radius: 999px;
+    background: var(--accent, #F03D3A); color: #fff; text-decoration: none;
+    font-weight: 600; font-size: 13px;
+  }
+
+  .abm-map .leaflet-control-zoom { border: 0; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 12px rgba(16,22,30,.18); }
+  .abm-map .leaflet-control-zoom a { width: 34px; height: 34px; line-height: 32px; border: 0; color: #1c1c1a; }
+  /* Подпись источника обязательна по лицензии OSM — сведена к «© OSM» */
+  .abm-map .leaflet-control-attribution { background: transparent; box-shadow: none; padding: 0 6px 2px; margin: 0; font-size: 9px; line-height: 1.2; opacity: .45; }
+  .abm-map .leaflet-control-attribution a { color: #1c1c1a; text-decoration: none; }
+
+  /* На телефоне карта не перехватывает свайп страницы, пока по ней не тапнули */
+  .abm-map__lock {
+    position: absolute; inset: 0; z-index: 500;
+    display: none; align-items: flex-end; justify-content: center;
+    padding-bottom: 20px; border: 0; background: transparent; cursor: pointer; font: inherit;
+  }
+  .abm-map__lock span {
+    padding: 8px 16px; border-radius: 999px;
+    background: rgba(28,28,26,.78); color: #fff; font-size: 13px; font-weight: 600;
+  }
+  .abm-map.is-locked .abm-map__lock { display: flex; }
 
   .offices-mini-list {
     margin: 0;
@@ -4097,7 +4152,7 @@
   @media (max-width: 1024px) {
     .offices-grid { grid-template-columns: 1fr; }
     .offices-contact { flex-direction: row; flex-wrap: wrap; align-items: center; }
-    .offices-map iframe { min-height: 20rem; }
+    .offices-map { min-height: 26rem; }
     .offices-heading,
     .offices-note {
       white-space: normal;
@@ -4108,7 +4163,11 @@
     .offices-inner { padding: 0 var(--space-24); }
     .offices-heading { font-size: 2rem; }
     .offices-contact { flex-direction: column; align-items: stretch; }
-    .offices-map iframe { min-height: 16rem; }
+    .offices-map { min-height: 34rem; }
+    .abm-logo__card { height: 36px; padding: 0 10px; border-radius: 8px; }
+    .abm-logo__card img { height: calc(var(--h, 24px) * .78); }
+    .abm-logo__crop { height: calc(var(--h, 24px) * .78 * var(--c, 1)); }
+    .abm-logo__text { font-size: 12px; }
   }
 
   /* ===== Блок «Новости и статьи» =====
@@ -7316,15 +7375,9 @@
           </div>
         </div>
 
-        <div class="offices-map">
-          <iframe
-            src="https://yandex.ru/map-widget/v1/?ll=44.516975%2C48.707067&z=12&l=map&pt=44.516975,48.707067,pm2rdm"
-            width="100%"
-            height="100%"
-            frameborder="0"
-            loading="lazy"
-            title="Карта офисов продаж"
-          ></iframe>
+        <div class="offices-map abm-map" id="officesMap">
+          <div class="abm-map__canvas"></div>
+          <button type="button" class="abm-map__lock"><span>Нажмите, чтобы двигать карту</span></button>
         </div>
       </div>
 
@@ -9142,6 +9195,141 @@
       });
     })
     .catch(function () {});
+})();
+</script>
+<script>
+/* ===== Карта офисов продаж =====
+   Leaflet (уже подключён в <head> для карты «Прогулки») + тайлы OSM.
+   Координаты и подписи — из конструктора Яндекса, как на сайте «А» Бутика.
+   Чтобы поменять метки — правьте массив POINTS. Тайлы грузятся, только
+   когда блок подъезжает к экрану. */
+(function () {
+  var box = document.getElementById('officesMap');
+  if (!box) return;
+
+  function svgUri(svg) { return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); }
+  var LOGO_BUTIK = svgUri('<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 245 245"><path fill="#00a8F5" d="M245 122.5c0 67.655-54.845 122.5-122.5 122.5S0 190.155 0 122.5 54.845 0 122.5 0 245 54.845 245 122.5Z"/><path fill="#fff" d="M189.967 157.026h.007v.013L201 176h-5.117l-8.475-14.574h-15.602L180.28 176h-60.651v-4.4h28.078l-5.917-10.174H77.563L69.088 176h-5.116l8.474-14.574H57.591L49.117 176H44l53.133-91.374 15.007-25.808 12.544 21.573 44.563 76.635h15.603L119.941 45.4l2.558-4.4 67.468 116.026Zm-129.818 0h14.855l32.114-55.227-7.427-12.773-39.542 68Zm19.972 0h59.111l-29.555-50.827-29.556 50.827Z"/></svg>');
+  var LOGO_BEREG = svgUri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 315 34"><path d="M13.366 13.718a9.532 9.532 0 017.06 2.844 9.081 9.081 0 012.818 6.591 9.278 9.278 0 01-2.839 6.739 9.175 9.175 0 01-6.713 2.865H0V.787h21.231v3.425H4.078v9.506h9.288zm-.189 15.613a6.188 6.188 0 006.193-6.178 5.82 5.82 0 00-1.86-4.368 6.449 6.449 0 00-4.639-1.78H4.078v12.326h9.1zM32.222 29.332h18.315v3.426H28.165V.782h21.903v3.43H32.222V15h17.362v3.196H32.222v11.137zM70.575 21.196h-10.43v11.56h-3.843V.787H70.85a10.26 10.26 0 017.218 17.464 10.138 10.138 0 01-7.493 2.956M60.145 3.977V17.96h9.512a7.528 7.528 0 005.337-2.003 6.53 6.53 0 002.141-4.965 6.663 6.663 0 00-2.095-4.985 7.08 7.08 0 00-5.097-2.04l-9.797.011zM89.894 29.332h18.314v3.426H85.841V.782h21.904v3.43H89.894V15h17.361v3.196H89.894v11.137zM135.228.786v3.426h-17.173v28.545h-4.057V.787h21.23zM157.836 32.758V.788h13.763a8.11 8.11 0 015.872 2.385 8.151 8.151 0 011.351 9.894 6.3 6.3 0 01-3.002 2.655 7.733 7.733 0 014.195 2.865 8.157 8.157 0 011.606 5.01 8.749 8.749 0 01-2.692 6.535 9.318 9.318 0 01-6.794 2.626h-14.299zm3.895-18.315h9.226a4.87 4.87 0 003.65-1.565c.495-.5.885-1.092 1.147-1.745.263-.652.393-1.35.382-2.052a4.79 4.79 0 00-1.575-3.625 5.455 5.455 0 00-3.879-1.478h-8.926l-.025 10.465zm0 15.073h9.833a6.172 6.172 0 004.45-1.743 5.824 5.824 0 00-.067-8.518 6.586 6.586 0 00-4.664-1.759h-9.552v12.02zM254.815.786v31.97h-3.869V4.213h-15.985v12.605c0 1.85-.051 3.416-.143 4.705a26.916 26.916 0 01-.662 4.195 10.963 10.963 0 01-1.504 3.696 8.755 8.755 0 01-2.747 2.503 9.873 9.873 0 01-4.241 1.305v-3.472a5.98 5.98 0 002.039-.688 7.117 7.117 0 001.457-1.05c.439-.454.773-.998.979-1.595a15.64 15.64 0 00.596-1.815c.155-.741.256-1.492.301-2.248a31.87 31.87 0 00.117-2.32V.787h23.662zM283.104.786v3.426h-17.173v28.545h-4.057V.787h21.23zM310.993.786h4.006v31.97h-4.006V6.562l-19.548 26.196h-4.058V.787h4.058v26.19L310.993.786zM192.068 29.515a15.801 15.801 0 0123.448-21.164 15.945 15.945 0 011.122 21.164h4.679a19.084 19.084 0 002.646-12.353 19.086 19.086 0 00-5.653-11.298 20.004 20.004 0 00-27.954 0 19.078 19.078 0 00-3.008 23.652h4.72z"/></svg>');
+  var LOGO_GEROI = 'https://static.tildacdn.com/tild6132-6439-4830-b339-306237636633/____1.svg';
+  var LOGO_NOVYJ = 'https://static.tildacdn.com/tild6333-6666-4332-a239-303661346366/___1.svg';
+
+  /* coords — [широта, долгота]; logo/h — картинка и её высота; bg — фон
+     карточки; crop — обрезка логотипа снизу; label — подпись рядом;
+     route — адрес для маршрута в Яндекс Картах. */
+  var POINTS = [
+    { title: 'ЖК Новый',
+      text: 'Офис продаж: ул. Тракторостроителей, 27/1',
+      logo: LOGO_NOVYJ, h: 34, bg: '#1d3b5a',
+      route: 'Волгоград, улица Тракторостроителей, 27/1',
+      coords: [48.790581, 44.603384] },
+    { title: 'ЖК «Герои поколений»',
+      text: 'Офис продаж у ЖК «Герои поколений» (справа от автосалона «Автопрестиж»)',
+      logo: LOGO_GEROI, h: 34, crop: 0.6,
+      route: 'Волгоград, улица имени Землячки, 80/3',
+      coords: [48.757124, 44.522950] },
+    { title: 'Главный офис — «А» Бутик недвижимости',
+      text: 'Волгоград, Советская улица, 28',
+      logo: LOGO_BUTIK, h: 30, label: '«А» Бутик<br>недвижимости',
+      route: 'Волгоград, Советская улица, 28',
+      coords: [48.714830, 44.531381] },
+    { title: 'ЖК «Берег Волги»',
+      text: 'Офис продаж: ул. Степана Разина, 6',
+      logo: LOGO_BEREG, h: 15,
+      route: 'Волгоград, улица Степана Разина, 6',
+      coords: [48.695700, 44.510594] }
+  ];
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function init() {
+    var L = window.L, el = box.querySelector('.abm-map__canvas');
+    if (!L || !L.map || el._abmReady) return;
+    el._abmReady = true;
+
+    var map = L.map(el, {
+      zoomControl: false,
+      scrollWheelZoom: false,
+      fadeAnimation: false,
+      zoomSnap: 0.25,
+      dragging: !L.Browser.mobile,
+      tap: false
+    });
+    L.control.zoom({ position: 'topright' }).addTo(map);
+    map.attributionControl.setPrefix(false);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a>'
+    }).addTo(map);
+
+    var bounds = [];
+    POINTS.forEach(function (p, i) {
+      /* Маршрут: регион 38 (Волгоград) и адрес текстом — по голым координатам
+         Яндекс открывал карту там, где сейчас находится пользователь */
+      var route = 'https://yandex.ru/maps/38/volgograd/?mode=routes&rtt=auto&rtext=~' +
+        encodeURIComponent(p.route || (p.coords[0] + ',' + p.coords[1]));
+      L.marker(p.coords, {
+        zIndexOffset: 100 - i,
+        icon: L.divIcon({
+          className: 'abm-icon',
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+          popupAnchor: [0, -60],
+          html: '<div class="abm-logo" style="--bg:' + (p.bg || '#fff') + ';--h:' + (p.h || 24) + 'px">' +
+                '<div class="abm-logo__card">' +
+                (p.crop ? '<span class="abm-logo__crop" style="--c:' + p.crop + '">' : '') +
+                '<img src="' + p.logo + '" alt="' + esc(p.title) + '">' +
+                (p.crop ? '</span>' : '') +
+                (p.label ? '<span class="abm-logo__text">' + p.label + '</span>' : '') +
+                '</div></div>'
+        })
+      }).bindPopup(
+        '<div class="abm-pop__title">' + esc(p.title) + '</div>' +
+        '<div class="abm-pop__text">' + esc(p.text) + '</div>' +
+        '<a class="abm-pop__btn" href="' + route + '" target="_blank" rel="noopener">Построить маршрут</a>',
+        { maxWidth: 260 }
+      ).addTo(map);
+      bounds.push(p.coords);
+    });
+
+    /* Сверху и по бокам — запас под карточки с логотипами */
+    function fit() {
+      var narrow = el.clientWidth < 640;
+      map.fitBounds(bounds, {
+        paddingTopLeft: [narrow ? 60 : 120, narrow ? 60 : 90],
+        paddingBottomRight: [narrow ? 60 : 120, 20],
+        maxZoom: 15,
+        animate: false
+      });
+    }
+    fit();
+
+    if (window.ResizeObserver) {
+      var t = null;
+      new ResizeObserver(function () {
+        clearTimeout(t);
+        t = setTimeout(function () { map.invalidateSize(); fit(); }, 150);
+      }).observe(el);
+    }
+
+    if (L.Browser.mobile) {
+      box.classList.add('is-locked');
+      box.querySelector('.abm-map__lock').addEventListener('click', function () {
+        map.dragging.enable();
+        box.classList.remove('is-locked');
+      });
+    }
+  }
+
+  function start() {
+    if (!('IntersectionObserver' in window)) return init();
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { io.disconnect(); init(); }
+    }, { rootMargin: '600px 0px' });
+    io.observe(box);
+  }
+  /* Leaflet подключён с defer — к DOMContentLoaded он уже выполнен */
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
 })();
 </script>
 </body>
