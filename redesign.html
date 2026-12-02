@@ -6042,6 +6042,148 @@
     .gal-lb-img { max-width: 96vw; max-height: 70vh; }
   }
   @media (prefers-reduced-motion: reduce) { .gal-main, .gal-arrow { transition: none; } }
+
+  /* ===== Блок 2 — бенто (вариант 1) ===== */
+  #about-project .row--scenarios-title { border-top: 0; }
+  #about-project .row--scenarios-title .col { border-left: 0; }
+  .b2 { padding: 5.5rem 1.6875rem 1rem; display: grid; gap: 1.5rem; }
+  .b2-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .b2-card {
+    position: relative; display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 30rem; padding: 2.4rem 2.6rem; border-radius: 2rem;
+    color: #1c1c1a; text-decoration: none;
+    transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s ease, background-color .35s ease;
+  }
+  .b2-card--line { background: #ffffff; box-shadow: inset 0 0 0 1px rgba(28,28,26,.1); }
+  .b2-card--soft { background: #EDF1F4; }
+  .b2-tags { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: .45rem; max-width: 60%; }
+  .b2-tag { padding: .5rem .85rem; border-radius: .6rem; background: #F1F3F6; font: 500 .9rem/1 'Onest', sans-serif; color: #1c1c1a; white-space: nowrap; }
+  .b2-card--soft .b2-tag { background: #ffffff; }
+  .b2-tag--accent, .b2-card--soft .b2-tag--accent { background: var(--accent, #F03D3A); color: #ffffff; }
+
+  .b2-orb {
+    position: absolute; z-index: 1; right: 13%; top: -3.2rem; width: 17.5rem; aspect-ratio: 1;
+    border-radius: 50%; overflow: hidden;
+    box-shadow: 0 1.6rem 3rem -1.4rem rgba(16,22,30,.35);
+  }
+  .b2-pill {
+    position: absolute; z-index: 1; right: 2.6rem; top: 6.2rem; width: min(25rem, 52%); height: 13rem;
+    border-radius: 999px; overflow: hidden;
+  }
+  .b2-orb img, .b2-pill img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+  .b2-pill img { object-position: 50% 62%; }
+
+  .b2-card-foot { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; }
+  .b2-title {
+    margin: 0; font-family: 'Involve', 'Onest', sans-serif; font-weight: 600;
+    font-size: 2.35rem; line-height: 1.08; letter-spacing: -.02em; text-transform: none; color: #1c1c1a;
+  }
+  .b2-title span { display: block; color: var(--accent, #F03D3A); }
+  .b2-go {
+    flex: none; width: 4rem; height: 4rem; border-radius: 50%; display: grid; place-items: center;
+    box-shadow: inset 0 0 0 1px rgba(28,28,26,.18); color: #1c1c1a;
+    transition: background-color .3s ease, color .3s ease, box-shadow .3s ease, transform .3s ease;
+  }
+  .b2-go svg { width: 1.1rem; height: 1.1rem; }
+
+  .b2-hero {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: grid; grid-template-columns: 1fr 1fr; min-height: 38rem;
+    padding: 3rem 3.2rem 3.2rem; border-radius: 2rem; color: #ffffff;
+    background:
+      radial-gradient(70% 90% at 0% 0%, rgba(255,140,120,.45), rgba(255,140,120,0) 60%),
+      linear-gradient(120deg, #F25A4F 0%, #F03D3A 45%, #D52925 100%);
+  }
+  .b2-num {
+    position: absolute; z-index: 0; left: 2.4rem; top: 2.8rem;
+    font-family: 'Involve', 'Onest', sans-serif; font-weight: 600;
+    font-size: clamp(9rem, 17vw, 21rem); line-height: .82; letter-spacing: -.06em; color: #ffffff;
+  }
+  .b2-house {
+    position: absolute; z-index: 1; left: 6%; bottom: -3.5rem; height: 86%; width: auto;
+    filter: drop-shadow(0 2rem 2.5rem rgba(90,10,8,.35));
+    transform: translate3d(0, var(--b2-rise, 0px), 0); will-change: transform;
+  }
+  .b2-hero-copy { grid-column: 2; position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; }
+  .b2-big {
+    margin: 0; font-family: 'Involve', 'Onest', sans-serif; font-weight: 600;
+    font-size: clamp(2.6rem, 4.1vw, 5.2rem); line-height: 1; letter-spacing: -.035em;
+  }
+  .b2-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .b2-big-pill {
+    display: inline-flex; align-items: center; gap: .22em; margin-top: .12em; padding: .04em .42em .12em; white-space: nowrap;
+    border-radius: 999px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.75);
+    color: #ffffff; text-decoration: none; transition: background-color .3s ease, color .3s ease;
+  }
+  .b2-big-pill svg { width: .5em; height: .5em; stroke-width: 2.4; }
+  .b2-lead { margin: 0; max-width: 30rem; font: 400 1.02rem/1.55 'Onest', sans-serif; color: rgba(255,255,255,.92); }
+  .b2-lead b { font-weight: 600; color: #ffffff; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .b2-card:hover { transform: translateY(-.3rem); box-shadow: 0 1.6rem 3rem -1.8rem rgba(16,22,30,.3); }
+    .b2-card--line:hover { box-shadow: inset 0 0 0 1px rgba(28,28,26,.1), 0 1.6rem 3rem -1.8rem rgba(16,22,30,.3); }
+    .b2-card:hover .b2-orb img, .b2-card:hover .b2-pill img { transform: scale(1.06); }
+    .b2-card:hover .b2-go { background: var(--accent, #F03D3A); color: #ffffff; box-shadow: none; transform: rotate(45deg); }
+    .b2-big-pill:hover { background: #ffffff; color: var(--accent, #F03D3A); }
+  }
+
+  @media (max-width: 1280px) and (min-width: 901px) {
+    .b2-title { font-size: 1.9rem; }
+    .b2-orb { width: 14rem; right: 8%; }
+    .b2-pill { height: 11rem; }
+    .b2-card { min-height: 27rem; }
+    .b2-hero { min-height: 32rem; }
+  }
+  @media (max-width: 900px) {
+    .b2 { padding: 2.5rem 1.875vw .5rem; gap: .75rem; }
+    .b2-row { grid-template-columns: 1fr; gap: .75rem; }
+    .b2-card { min-height: 0; padding: 1.5rem 1.4rem; border-radius: 1.4rem; gap: 1.2rem; }
+    .b2-tags { max-width: none; }
+    .b2-orb, .b2-pill { position: relative; right: auto; top: auto; margin: .2rem 0; }
+    .b2-orb { width: 62%; align-self: center; }
+    .b2-pill { width: 100%; height: 11rem; }
+    .b2-title { font-size: 1.6rem; }
+    .b2-go { width: 3.2rem; height: 3.2rem; }
+    .b2-hero { display: flex; flex-direction: column; min-height: 0; padding: 1.6rem 1.4rem 0; border-radius: 1.4rem; }
+    .b2-num { position: relative; left: auto; top: auto; font-size: 8.5rem; }
+    .b2-hero-copy { gap: 1.2rem; margin-top: 1rem; }
+    .b2-big { font-size: 2.4rem; }
+    .b2-lead { font-size: .95rem; }
+    .b2-house { position: relative; left: auto; height: auto; width: 82%; align-self: center; margin-top: 1.8rem; order: 3; }
+    .b2-big-pill { white-space: normal; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .b2-card, .b2-orb img, .b2-pill img, .b2-go { transition: none; }
+  }
+
+  /* ===== Вариант 2: верхние карточки — фото на весь фон с затемнением ===== */
+  .b2-card--photo { overflow: hidden; isolation: isolate; color: #ffffff; background: #1d1f24; min-height: 30rem; }
+  .b2-card--photo .b2-bg {
+    position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; display: block;
+    transition: transform .9s cubic-bezier(.2,.8,.2,1);
+  }
+  .b2-card--photo::after {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(180deg, rgba(14,16,20,.5) 0%, rgba(14,16,20,.28) 38%, rgba(14,16,20,.55) 70%, rgba(14,16,20,.86) 100%);
+  }
+  .b2-card--photo .b2-tags { max-width: none; }
+  .b2-card--photo .b2-tag {
+    background: rgba(255,255,255,.16); color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.22);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  .b2-card--photo .b2-tag--accent { background: var(--accent, #F03D3A); box-shadow: none; }
+  .b2-card--photo .b2-title { color: #ffffff; }
+  .b2-card--photo .b2-title span { color: #ffffff; opacity: .72; }
+  .b2-card--photo .b2-go { color: #ffffff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
+  @media (hover: hover) and (pointer: fine) {
+    .b2-card--photo:hover { box-shadow: 0 1.6rem 3rem -1.8rem rgba(16,22,30,.45); }
+    .b2-card--photo:hover .b2-bg { transform: scale(1.05); }
+    .b2-card--photo:hover .b2-go { background: var(--accent, #F03D3A); box-shadow: none; }
+  }
+  @media (max-width: 900px) {
+    .b2-card--photo { min-height: 22rem; }
+  }
 </style>
 
 <body>
@@ -6178,70 +6320,36 @@
 
 <section class="section" id="about-project">
 
-  <!-- Пустой ряд-отступ перед секцией -->
-  <div class="row row--spacer">
-    <div class="col"></div>
-    <div class="col"></div>
-    <div class="col"></div>
-  </div>
+  <!-- Блок 2 — бенто-раскладка (вариант 2: верхние карточки на затемнённых фото): две карточки сверху,
+       большая акцентная карточка с цифрой и вырезанным домом снизу. -->
+  <div class="b2">
+    <div class="b2-row">
 
-  <!-- Ряд A: фото справа -->
-  <div class="row row--a">
-    <div class="col"></div>
-    <div class="col col-text">
-      <div class="text-inner">
-        <h2 class="heading">Редкость<br /><span class="accent">для Советского района</span></h2>
-        <p class="paragraph">
-          <strong class="paragraph-lead">Камерный монолитно-кирпичный дом на 162 квартиры.</strong><br />
-          Здесь не придется толкаться в длинных коридорах,<br class="br-desktop" />
-          искать парковку во дворе и ждать лифт по утрам.<br class="br-desktop" />
-          «Жить хорошо» — это не просто название, это образ жизни.<br class="br-desktop" />
-          Позвольте себе больше, чем просто квартиру.
-        </p>
-      </div>
-    </div>
-    <div class="col col-media">
-      <div class="media-frame">
-        <img src="assets/images/family-house.jpg" alt="Жилой дом «Жить хорошо»" />
-      </div>
-    </div>
-  </div>
+      <a class="b2-card b2-card--photo" href="#location">
+        <div class="b2-tags"><span class="b2-tag">Школы и вузы</span><span class="b2-tag">Трамвай рядом</span></div>
+        <img class="b2-bg" src="assets/images/aerial-view.jpg" alt="" aria-hidden="true" loading="lazy" style="object-position:50% 42%" />
+        <div class="b2-card-foot">
+          <h3 class="b2-title"><span>Всё, что нужно,</span> в шаговой доступности</h3>
+          <span class="b2-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></span>
+        </div>
+      </a>
 
-  <!-- Ряд B: фото слева -->
-  <div class="row row--b">
-    <div class="col col-media">
-      <div class="media-frame">
-        <img src="assets/images/aerial-view.jpg" alt="Аэровид района" />
+      <div class="b2-card b2-card--photo">
+        <div class="b2-tags"><span class="b2-tag b2-tag--accent">Своя котельная</span><span class="b2-tag">Тепло в любую погоду</span></div>
+        <img class="b2-bg" src="assets/images/boiler-cozy.webp" alt="" aria-hidden="true" loading="lazy" style="object-position:50% 60%" />
+        <div class="b2-card-foot">
+          <h3 class="b2-title b2-title--plain">Собственная котельная<br />на территории ЖК</h3>
+        </div>
       </div>
-    </div>
-    <div class="col col-text">
-      <div class="text-inner">
-        <h2 class="heading">Все что нужно<br /><span class="accent">в шаговой доступности</span></h2>
-        <p class="paragraph">
-          Здесь рядом всё, что определяет ежедневный маршрут:<br class="br-mac" />
-          школы, детские сады, колледж и вузы, больница, магазины,<br class="br-mac" />
-          остановки автобусов и трамвая. Не «в перспективе» — сейчас.
-        </p>
-      </div>
-    </div>
-    <div class="col"></div>
-  </div>
 
-  <!-- Ряд C: фото справа, без параграфа -->
-  <div class="row row--c">
-    <div class="col"></div>
-    <div class="col col-text">
-      <div class="text-inner">
-        <h2 class="heading"><span class="accent">Собственная котельная</span><br />на территории ЖК</h2>
-        <p class="paragraph">
-          Тепло в квартирах не зависит от графика городских сетей —<br class="br-desktop" />
-          дома уютно и тепло в любую погоду.
-        </p>
-      </div>
     </div>
-    <div class="col col-media">
-      <div class="media-frame">
-        <img src="assets/images/boiler-cozy.webp" alt="Уютная тёплая гостиная в квартире ЖК «Жить хорошо»" />
+
+    <div class="b2-hero">
+      <div class="b2-num" aria-hidden="true">162</div>
+      <img class="b2-house" src="assets/images/b2-house-cut.webp" alt="Монолитно-кирпичный дом «Жить хорошо»" />
+      <div class="b2-hero-copy">
+        <p class="b2-big"><span class="b2-sr">162 </span>квартиры<br /><a class="b2-big-pill" href="#layouts">в камерном доме <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a></p>
+        <p class="b2-lead"><b>Редкость для Советского района.</b> Монолитно-кирпичный дом, где не придётся толкаться в длинных коридорах, искать парковку во дворе и ждать лифт по утрам. «Жить хорошо» — не просто название, а образ жизни.</p>
       </div>
     </div>
   </div>
@@ -8970,6 +9078,31 @@
     var el = e.target;
     if (el && el.matches && el.matches('input[type="tel"]') && el.value.replace(/\D/g, '').length <= 1) el.value = '';
   });
+})();
+</script>
+<script>
+/* Блок 2: дом в большой карточке «выезжает» снизу из края карточки по мере
+   скролла вниз. Прогресс 0 → 1, пока верх карточки идёт от низа экрана до
+   ~25% высоты экрана; на обратном скролле дом так же опускается. */
+(function () {
+  var card = document.querySelector('.b2-hero'), house = card && card.querySelector('.b2-house');
+  if (!house) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var ticking = false;
+  function ease(p) { return 1 - Math.pow(1 - p, 3); }
+  function update() {
+    ticking = false;
+    var r = card.getBoundingClientRect(), vh = window.innerHeight;
+    var p = (vh - r.top) / (vh * 0.75);
+    p = Math.max(0, Math.min(1, p));
+    var travel = house.offsetHeight * 0.55;
+    house.style.setProperty('--b2-rise', ((1 - ease(p)) * travel).toFixed(1) + 'px');
+  }
+  function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  addEventListener('load', update);
+  update();
 })();
 </script>
 </body>
