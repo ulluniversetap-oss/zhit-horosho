@@ -105,11 +105,44 @@ async function fetchAllLots() {
   return lots;
 }
 
+// Акционная цена (со скидкой). В виджете каталога Macro это поле
+// estate_price_action (у лота 7302087: estate_price 4 546 690 ₽,
+// estate_price_action 4 199 000 ₽ — именно её a-butik показывает крупно).
+// Имя поля в REST API /estateSell/list не задокументировано — пробуем
+// вероятные варианты по порядку; что реально пришло, видно в логе CI
+// (см. logPriceFields ниже).
+const ACTION_PRICE_FIELDS = [
+  'priceAction', 'price_action', 'estate_price_action', 'actionPrice',
+  'priceDiscount', 'discountPrice', 'priceWithDiscount', 'salePrice'
+];
+
+// Приводит акционную цену к рублям. Обычная цена (lot.price) в API —
+// в копейках; акционная может прийти и в копейках, и в рублях —
+// определяем по соотношению с обычной (скидка не бывает больше 50%).
+function actionPriceRub(lot) {
+  const base = Number(lot.price) || 0;
+  for (const key of ACTION_PRICE_FIELDS) {
+    const raw = Number(lot[key]);
+    if (!raw || raw <= 0) continue;
+    if (base && raw < base && raw >= base * 0.5) return Math.round(raw / 100);   // копейки
+    if (base && raw * 100 < base && raw * 100 >= base * 0.5) return Math.round(raw); // рубли
+  }
+  return null;
+}
+
+function logPriceFields(lot) {
+  const fields = Object.keys(lot).filter((k) => /price|disc|action|sale|promo/i.test(k));
+  console.log('[macro] Поля цены в ответе API:', fields.map((k) => `${k}=${JSON.stringify(lot[k])}`).join(', '));
+}
+
 function mapLot(lot, index) {
   const statusKey = STATUS_MAP[lot.status];
   if (!statusKey) return null; // сделки/продано/проверка — не показываем
 
-  const priceRub = Math.round((lot.price || 0) / 100);
+  const fullPriceRub = Math.round((lot.price || 0) / 100);
+  const actionRub = actionPriceRub(lot);
+  // На сайт идёт цена со скидкой, если она есть (как на a-butik).
+  const priceRub = actionRub || fullPriceRub;
   const marketingReserve = lot.status === 32;
   const priceTooLow = priceRub < PRICE_FLOOR_RUB;
 
@@ -122,6 +155,8 @@ function mapLot(lot, index) {
     // Лоты маркетингового резерва с ценой-заглушкой — без цены,
     // карточка/список должны показывать «по запросу» (см. раздел 6.3).
     price: marketingReserve && priceTooLow ? null : priceRub,
+    // Полная цена без скидки — только если скидка есть (для зачёркнутой цены).
+    priceOld: actionRub && actionRub < fullPriceRub ? fullPriceRub : null,
     status: statusKey,
     // planImage — временная ссылка (протухает через несколько дней,
     // см. раздел 6.4) — это нормально: файл перегенерируется по
@@ -140,6 +175,10 @@ async function main() {
   let units = [];
   try {
     const lots = await fetchAllLots();
+    // Для отладки: какие поля цены реально отдаёт API (по лоту из карточек
+    // сайта, если он есть, иначе по первому).
+    const probe = lots.find((l) => String(l.id) === '7302087') || lots[0];
+    if (probe) logPriceFields(probe);
     units = lots.map(mapLot).filter(Boolean);
     if (units.length && units[0].rooms == null) {
       console.warn('[macro] Не удалось определить число комнат по известным полям — проверь сырой ответ API и поправь guessRooms() в этом скрипте.');
