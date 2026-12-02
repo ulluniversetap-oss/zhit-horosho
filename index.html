@@ -8775,7 +8775,7 @@
         scrollWheelZoom: false,
         fadeAnimation: false,
         dragging: !L.Browser.mobile,
-        attributionControl: true
+        attributionControl: false
       });
 
       /* Контейнер меняет размер при смене брейкпоинта и при появлении
@@ -8799,14 +8799,8 @@
 
       L.control.zoom({ position: 'bottomright' }).addTo(map);
 
-      /* Дефолтный attributionControl Leaflet с версии 1.9 добавляет
-         перед ссылкой на leafletjs.com флаг 🇺🇦 — это жест самого автора
-         библиотеки (украинца), а не наша настройка и не баг, но для
-         маркетингового сайта ЖК он неуместен. setPrefix переопределяет
-         именно этот префикс, оставляя саму ссылку на Leaflet; атрибуция
-         OpenStreetMap (обязательна по лицензии ODbL) идёт следом и не
-         трогается. */
-      map.attributionControl.setPrefix('<a href="https://leafletjs.com" title="A JavaScript library for interactive maps">Leaflet</a>');
+      /* Подпись «Leaflet | © OpenStreetMap» убрана по просьбе заказчика
+         (attributionControl: false выше). Лицензия ODbL её требует. */
 
       /* Тайлы OSM, обесцвеченные CSS-фильтром (см. .walk-scene
          .leaflet-tile-pane в <style>) — нейтральная серая подложка без
@@ -9252,10 +9246,10 @@
       fadeAnimation: false,
       zoomSnap: 0.25,
       dragging: !L.Browser.mobile,
-      tap: false
+      tap: false,
+      attributionControl: false
     });
     L.control.zoom({ position: 'topright' }).addTo(map);
-    map.attributionControl.setPrefix(false);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OSM</a>'
