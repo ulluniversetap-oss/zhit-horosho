@@ -81,12 +81,11 @@ jobs:
 
           mkdir -p .publish/assets
           cp index.html .publish/index.html
-          # Черновик редизайна — отдельная страница рядом с основной
-          # (/redesign.html), index.html не затрагивает.
-          if [[ -f redesign.html ]]; then
-            test ! -L redesign.html
-            cp redesign.html .publish/redesign.html
-          fi
+          # Редизайн стал основной страницей (index.html). Старый адрес
+          # /redesign.html оставляем рабочим — отдаём по нему ту же главную.
+          # Прошлая версия главной лежит в репозитории как index-old.html
+          # и на сайт не публикуется.
+          cp index.html .publish/redesign.html
           # Превью вариантов фона 2 экрана (временная страница)
           if [[ -f bg-variants.html ]]; then
             test ! -L bg-variants.html
