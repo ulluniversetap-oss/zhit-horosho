@@ -2441,6 +2441,57 @@
     color: #1c1c1a;
   }
 
+  /* Плашка при наведении на пин (и на строку списка): фото места,
+     название, подпись и время пешком. Фото — атрибут data-photo у
+     .walk-item; если его нет, плашка показывается без фото. */
+  .walk-scene .leaflet-tooltip.walk-tip {
+    width: 15rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.9rem;
+    background: #ffffff;
+    box-shadow: 0 0.8rem 2rem rgba(16, 22, 30, 0.24);
+    color: #1c1c1a;
+    font-family: 'Onest', sans-serif;
+    white-space: normal;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .walk-scene .leaflet-tooltip.walk-tip::before { display: none; }
+  .walk-tip-photo {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #e9e9e9;
+  }
+  .walk-tip-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .walk-tip-photo small {
+    position: absolute; right: 0.35rem; bottom: 0.25rem;
+    font-size: 0.5rem; line-height: 1.2; color: rgba(255, 255, 255, 0.85);
+    text-shadow: 0 0 0.2rem rgba(0, 0, 0, 0.6);
+  }
+  .walk-tip-body { display: block; padding: 0.75rem 0.9rem 0.85rem; }
+  .walk-tip-name { display: block; font-weight: 700; font-size: 0.88rem; line-height: 1.25; }
+  .walk-tip-sub { display: block; margin-top: 0.2rem; font-size: 0.74rem; line-height: 1.35; color: rgba(28, 28, 26, 0.6); }
+  .walk-tip-time {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    margin-top: 0.55rem; padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(240, 61, 58, 0.1);
+    color: var(--accent, #F03D3A);
+    font-weight: 700; font-size: 0.74rem; line-height: 1;
+  }
+  .walk-tip-time svg { width: 0.85rem; height: 0.85rem; }
+  @media (max-width: 640px) {
+    .walk-scene .leaflet-tooltip.walk-tip { width: 11.5rem; border-radius: 0.75rem; }
+    .walk-tip-photo { aspect-ratio: 2 / 1; }
+    .walk-tip-body { padding: 0.55rem 0.7rem 0.65rem; }
+    .walk-tip-name { font-size: 0.8rem; }
+    .walk-tip-sub { font-size: 0.68rem; }
+    .walk-tip-time { margin-top: 0.4rem; font-size: 0.68rem; }
+  }
+
   /* Пока карту не «разбудили» тапом — она не перехватывает свайп
      страницы (классическая проблема встроенных карт на мобильном). */
   .walk-map-lock {
@@ -6749,7 +6800,7 @@
           </button>
           <button type="button" class="walk-chip" data-cat="transport">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="3" width="16" height="14" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M4 11h16" stroke="currentColor" stroke-width="1.8"/><path d="M7 17v3M17 17v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="14" r="1.1" fill="currentColor"/><circle cx="16" cy="14" r="1.1" fill="currentColor"/></svg>
-            Транспорт <em>2</em>
+            Транспорт <em>3</em>
           </button>
           <button type="button" class="walk-chip" data-cat="daily">
             <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 7h16l-1.3 12.2a2 2 0 0 1-2 1.8H7.3a2 2 0 0 1-2-1.8L4 7Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 7a3.5 3.5 0 0 1 7 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -6758,7 +6809,7 @@
         </div>
 
         <div class="walk-list" id="walkList">
-          <button type="button" class="walk-item" data-cat="edu" data-lat="48.675011" data-lng="44.441078">
+          <button type="button" class="walk-item" data-cat="edu" data-lat="48.675011" data-lng="44.441078" data-photo="assets/images/walk/gau.jpg" data-photo-credit="Фото: М. Кошелев, CC BY-SA 3.0">
             <span><span class="walk-item-name">Аграрный университет</span><span class="walk-item-sub">Волгоградский ГАУ · 1,2 км</span></span>
             <span class="walk-item-time"><b>14</b><span>мин</span></span>
           </button>
@@ -6795,6 +6846,10 @@
           <button type="button" class="walk-item" data-cat="transport" data-lat="48.679425" data-lng="44.450044" hidden>
             <span><span class="walk-item-name">Трамвайная остановка</span><span class="walk-item-sub">«Улица Интернациональная» · 880 м</span></span>
             <span class="walk-item-time"><b>11</b><span>мин</span></span>
+          </button>
+          <button type="button" class="walk-item" data-cat="transport" data-lat="48.674226" data-lng="44.443742" hidden>
+            <span><span class="walk-item-name">Остановка «СХИ»</span><span class="walk-item-sub">«Аграрный университет», Университетский пр. · 1,2 км</span></span>
+            <span class="walk-item-time"><b>14</b><span>мин</span></span>
           </button>
 
           <button type="button" class="walk-item" data-cat="daily" data-lat="48.679191" data-lng="44.450101" hidden>
@@ -8888,7 +8943,50 @@
       return m && m.getElement() ? m.getElement().querySelector('.walk-marker') : null;
     }
 
+    /* Плашка места — один общий L.tooltip, открывается из highlight():
+       и при наведении на пин, и при наведении на строку списка. Сторону
+       выбираем по месту: у верхнего края — вниз, у стеклянной панели
+       слева или у правого края — вбок, чтобы плашка не обрезалась. */
+    const WALK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="1.6"/><path d="M10.5 21l1.8-6.2 2.7 2.7V21M8 12.5l1.6-4.2 3.4-1 2.5 3.2 2.5 1M9.6 8.3 8 21"/></svg>';
+    let tip = null;
+
+    function tipHtml(item) {
+      const esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+      const q = function (sel) { const el = item.querySelector(sel); return el ? el.textContent.trim() : ''; };
+      const photo = item.dataset.photo;
+      const credit = item.dataset.photoCredit;
+      return (photo ? '<span class="walk-tip-photo"><img src="' + esc(photo) + '" alt="">' +
+                (credit ? '<small>' + esc(credit) + '</small>' : '') + '</span>' : '') +
+        '<span class="walk-tip-body">' +
+          '<span class="walk-tip-name">' + esc(q('.walk-item-name')) + '</span>' +
+          (q('.walk-item-sub') ? '<span class="walk-tip-sub">' + esc(q('.walk-item-sub')) + '</span>' : '') +
+          '<span class="walk-tip-time">' + WALK_ICON + esc(q('.walk-item-time b')) + ' мин пешком</span>' +
+        '</span>';
+    }
+
+    function showTip(item) {
+      if (!map) return;
+      if (!item) { if (tip) map.closeTooltip(tip); return; }
+      const ll = L.latLng(parseFloat(item.dataset.lat), parseFloat(item.dataset.lng));
+      const pt = map.latLngToContainerPoint(ll);
+      const size = map.getSize();
+      const narrow = size.x < 640;
+      const tipH = narrow ? (item.dataset.photo ? 190 : 100) : (item.dataset.photo ? 260 : 120);
+      const leftLimit = window.matchMedia('(min-width: 1201px)').matches ? 470 : 0;
+      let dir = pt.y > tipH + 20 ? 'top' : 'bottom';
+      const half = narrow ? 100 : 130;
+      if (!narrow && pt.x - half < leftLimit) dir = 'right';
+      else if (!narrow && pt.x + half > size.x) dir = 'left';
+      const off = { top: [0, -18], bottom: [0, 18], left: [-18, 0], right: [18, 0] }[dir];
+      if (tip) map.closeTooltip(tip);
+      tip = L.tooltip({ className: 'walk-tip', direction: dir, offset: off, opacity: 1 })
+        .setLatLng(ll)
+        .setContent(tipHtml(item));
+      map.openTooltip(tip);
+    }
+
     function highlight(item, fromList) {
+      showTip(item);
       items.forEach(function (other) {
         const on = other === item;
         other.classList.toggle('is-active', on);
@@ -8903,7 +9001,13 @@
     function focus(item) {
       highlight(item, true);
       if (!map) return;
-      map.flyTo([parseFloat(item.dataset.lat), parseFloat(item.dataset.lng)], 16, { duration: 0.7 });
+      const ll = L.latLng(parseFloat(item.dataset.lat), parseFloat(item.dataset.lng));
+      /* На узкой карте (~360x288) пин ставим ниже центра — над ним
+         остаётся место для плашки; плашку перестраиваем после перелёта. */
+      let target = ll;
+      if (map.getSize().x < 640) target = map.unproject(map.project(ll, 16).subtract([0, 75]), 16);
+      map.flyTo(target, 16, { duration: 0.7 });
+      map.once('moveend', function () { if (item.classList.contains('is-active')) showTip(item); });
     }
 
     /* Камера подгоняется под объекты активной категории, а не под все
