@@ -6500,6 +6500,59 @@
       line-height: 1.35;
     }
   }
+
+  /* «Скачайте презентацию» на мобилке — по наброску из Фигмы: всё по
+     центру, поля и кнопка во всю ширину, под формой — буклет
+     презентации с PDF-плашкой, срезанный нижним краем блока. */
+  @media (max-width: 640px) {
+    .leadgen { padding: 2.6rem var(--space-20) 0; text-align: center; }
+    .leadgen-content h2 { text-align: center; }
+    .leadgen-content > p:not(.leadgen-disclaimer) { margin: 0 auto 1.8rem; color: rgba(255, 255, 255, 0.85); }
+    .leadgen-form { gap: 0.75rem; }
+    .leadgen-input {
+      background: #393b43;
+      border: 0;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      padding: 0 1.6rem;
+      font-size: 0.95rem;
+    }
+    .leadgen-input::placeholder { color: rgba(255, 255, 255, 0.55); }
+    .leadgen-submit {
+      height: 3.6rem;
+      padding: 0.35rem 0.35rem 0.35rem 1.6rem;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+    .leadgen-submit .icon-circle { width: 2.9rem; height: 2.9rem; }
+    /* Белый круг заливки (эффект наведения) — того же размера и на том
+       же месте, что и иконка, иначе он торчит из-под неё. */
+    .leadgen-content .leadgen-submit::before { width: 2.9rem; height: 2.9rem; right: 0.35rem; }
+    .leadgen-content > .leadgen-disclaimer { text-align: center; }
+
+    .leadgen-mockup {
+      display: block;
+      position: relative;
+      inset: auto;
+      width: auto;
+      height: 11.5rem;
+      margin: 1.6rem calc(-1 * var(--space-20)) 0;
+    }
+    /* Позиции сняты с наброска (масштаб 566 → 361px): буклет повёрнут
+       на ~49°, его верхний край чуть поднимается вправо; круг ~176px,
+       заходит на буклет и срезается нижним краем блока. */
+    .leadgen-mockup img {
+      top: -1.1rem;
+      left: -0.4rem;
+      right: auto;
+      width: 22rem;
+      transform: rotate(49deg);
+    }
+    .pdf-badge { left: auto; right: -0.8rem; top: 2.45rem; width: 11rem; height: 11rem; }
+    /* Правило .leadgen-mockup img задевает и картинку плашки — сбрасываем
+       поворот и позиционирование, чтобы надпись «Обновлён» стояла ровно. */
+    .leadgen-mockup .pdf-badge img { position: static; top: auto; left: auto; right: auto; width: 100%; height: 100%; transform: none; }
+  }
 </style>
 
 <body>
