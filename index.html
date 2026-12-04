@@ -625,13 +625,18 @@
     .header .contacts { display: none; }
     .burger { display: flex; }
 
+    /* Шапка (логотип + бургер/крестик) поверх открытого меню — иначе
+       меню закрывало крестик и выйти из него можно было только тапом
+       по пункту. */
+    .header { position: relative; z-index: 60; }
+
     .mobile-nav {
       display: block;
       position: fixed;
       inset: 0;
       z-index: 50;
       background: #0a0e19;
-      padding: var(--space-28_8) var(--space-24) var(--space-32);
+      padding: 7.5rem var(--space-24) var(--space-32); /* сверху — место под шапку */
       overflow-y: auto;
       transform: translateY(-100%);
       opacity: 0;
@@ -711,6 +716,10 @@
          position:relative ведёт себя как static в потоке (offset нулевой,
          top/left не заданы), но возвращает кнопке роль контейнера. */
       position: relative;
+      /* right/bottom от десктопного position:absolute при relative
+         превращаются в сдвиг — кнопка уезжала влево за экран. */
+      right: auto;
+      bottom: auto;
       width: 100%;
       justify-content: space-between;
       margin-top: var(--space-32);
@@ -2860,6 +2869,9 @@
     .leadgen-content { width: 100%; }
     .leadgen-content h2 { font-size: 1.9rem; }
     .leadgen-form { flex-direction: column; align-items: stretch; }
+    /* flex: 1 1 0 из горизонтальной формы в колонке схлопывал высоту
+       полей почти до нуля (то же, что уже чинили у .expert-lead). */
+    .leadgen-input { flex: none; width: 100%; }
     .leadgen-submit { width: 100%; }
     .leadgen-mockup { display: none; } /* десктоп-версия: на мобильном верстка не продумывалась */
   }
@@ -6308,6 +6320,54 @@
   @media (max-width: 900px) {
     .b2-card--photo { min-height: 22rem; }
   }
+
+  /* ===== Доработка мобильной версии ===== */
+  /* Номер телефона не переносим посередине («220-40-/82»). */
+  a[href^="tel:"] { white-space: nowrap; }
+
+  @media (max-width: 640px) {
+    /* Заголовок галереи — на одной линии с заголовками остальных блоков
+       (у них отступ задаёт белая панель, у галереи панели нет). */
+    .gal-head { padding: 0 var(--space-24); }
+
+    /* Поля форм — одной высоты, как в окне заявки (было 88px у
+       «Подбора с экспертом» и схлопнутые ~20px у «Презентации»). */
+    .leadgen-input,
+    .expert-lead__form .leadgen-input { height: 3.5rem; }
+
+    /* Ручные переносы в коротких текстах карточек — под десктоп;
+       на узком экране оставляли висячие обрывки строк. */
+    .trust-mini-text br,
+    .news-card p br { display: none; }
+  }
+
+  /* «Всё нужное — в пешей доступности» на мобилке/планшете: один белый
+     блок — заголовок, адрес, карта, категории, список (раньше карта
+     стояла отдельно над заголовком). Белая подложка переезжает с
+     .walk-glass на .walk-scene, а .walk-glass через display: contents
+     отдаёт своих детей в общий flex — так карту можно поставить между
+     адресом и чипами без переноса разметки. */
+  @media (max-width: 1200px) {
+    .walk-scene {
+      display: flex;
+      flex-direction: column;
+      padding: 2.2rem var(--space-20) 2rem;
+      background: #ffffff;
+      border-radius: 10px;
+    }
+    .walk-glass { display: contents; }
+    .walk-heading { order: 1; }
+    .walk-address { order: 2; }
+    .walk-scene-map { order: 3; margin-top: var(--space-20); }
+    /* «Замок» карты — сразу после неё и подтянут на её высоту вверх,
+       так что лежит ровно поверх карты и не занимает места. */
+    .walk-map-lock { order: 4; position: relative; inset: auto; margin-top: -22rem; }
+    .walk-chips { order: 5; }
+    .walk-list { order: 6; }
+  }
+  @media (max-width: 640px) {
+    .walk-map-lock { margin-top: -18rem; }
+  }
 </style>
 
 <body>
@@ -6963,7 +7023,7 @@
   </div>
 
   <div class="leadgen-mockup">
-    <img src="assets/images/presentation-mockup.png" alt="Презентация ЖК «Жить хорошо»" />
+    <img src="assets/images/presentation-mockup.webp" alt="Презентация ЖК «Жить хорошо»" loading="lazy" decoding="async" />
     <div class="pdf-badge">
       <img src="assets/icons/pdf-badge.svg" alt="Обновлён 14.09.26" />
     </div>
@@ -7092,8 +7152,10 @@
 
 <section class="finish">
   <div class="finish-panel">
-  <video class="finish-video" autoplay muted loop playsinline preload="auto" aria-hidden="true" tabindex="-1">
-    <source src="assets/videos/finish-bg.mp4" type="video/mp4" />
+  <!-- Видео грузится, только когда блок подъезжает к экрану (скрипт
+       «Ленивое видео» внизу): 3,4 МБ не тянем при открытии страницы. -->
+  <video class="finish-video" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-lazy-video>
+    <source data-src="assets/videos/finish-bg.mp4" type="video/mp4" />
   </video>
   <div class="finish-shade"></div>
   <div class="finish-inner">
@@ -7462,7 +7524,7 @@
           </div>
           <div class="news-card-body">
             <h3>ЖК Жить хорошо:<br class="br-mac" /> всё включено</h3>
-            <p>Монолит-кирпич, своя котельная, закрытая территория:<br />что из этого действительно меняет жизнь.</p>
+            <p>Монолит-кирпич, своя котельная, закрытая территория: <br />что из этого действительно меняет жизнь.</p>
             <span class="news-btn">Читать статью<span class="icon-circle">→</span></span>
           </div>
         </a>
@@ -7473,7 +7535,7 @@
           </div>
           <div class="news-card-body">
             <h3>Советский район Волгограда, СХИ:<br />путеводитель по району</h3>
-            <p>Что находится вокруг улицы Новосибирской —<br />вузы, школы, медицина, транспорт.</p>
+            <p>Что находится вокруг улицы Новосибирской — <br />вузы, школы, медицина, транспорт.</p>
             <span class="news-btn">Читать статью<span class="icon-circle">→</span></span>
           </div>
         </a>
@@ -7484,7 +7546,7 @@
           </div>
           <div class="news-card-body">
             <h3>Сколько стоят четыре<br class="br-mac" /> года учёбы студента</h3>
-            <p>3 сценария студента — общежитие,<br class="br-mac" /> съёмная квартира<br class="br-desktop-only" />и покупка своей рядом с вузом.</p>
+            <p>3 сценария студента — общежитие,<br class="br-mac" /> съёмная квартира <br class="br-desktop-only" />и покупка своей рядом с вузом.</p>
             <span class="news-btn">Читать статью<span class="icon-circle">→</span></span>
           </div>
         </a>
@@ -8776,7 +8838,7 @@
   }
 
   document.addEventListener('click', function (e) {
-    if (e.target.closest('#mobileNav a')) toggleMobileNav(true);
+    if (e.target.closest('#mobileNav a, #mobileNav .contact-btn')) toggleMobileNav(true);
   });
 
   document.addEventListener('keydown', function (e) {
@@ -9434,6 +9496,23 @@
   /* Leaflet подключён с defer — к DOMContentLoaded он уже выполнен */
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
+})();
+</script>
+<script>
+/* Ленивое видео: <video data-lazy-video> с <source data-src> начинает
+   грузиться и играть, когда до него ~400px прокрутки. */
+(function () {
+  var vids = document.querySelectorAll('video[data-lazy-video]');
+  function start(v) {
+    v.querySelectorAll('source[data-src]').forEach(function (s) { s.src = s.dataset.src; s.removeAttribute('data-src'); });
+    v.load();
+    var p = v.play(); if (p && p.catch) p.catch(function () {});
+  }
+  if (!('IntersectionObserver' in window)) { vids.forEach(start); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); start(e.target); } });
+  }, { rootMargin: '400px 0px' });
+  vids.forEach(function (v) { io.observe(v); });
 })();
 </script>
 </body>
