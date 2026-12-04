@@ -3383,12 +3383,14 @@
   @media (max-width: 640px) {
     .finish-panel { min-height: 42.5rem; }
     .finish-heading { margin: 1.4rem 1rem 0; }
-    .finish-feature { padding: 0.9rem; gap: 0.7rem; }
+    .finish-feature { padding: 0.9rem 0.75rem; gap: 0.7rem; }
     .finish-feature-icon { width: 2rem; height: 2rem; }
     .finish-feature-icon svg { width: 0.95rem; height: 0.95rem; }
     .finish-feature-text strong { font-size: 0.95rem; }
-    .finish-feature-text span { font-size: 0.72rem; line-height: 1.3; }
-    .finish-feature-text span br { display: none; }
+    /* Переносы — ручные (.br-mobile) по макету; самая длинная строка
+       «ламинат с влагостойкой» ≈ 11,75em — на узких экранах шрифт чуть
+       меньше, но не мельче 10.5px. */
+    .finish-feature-text span { font-size: clamp(10.5px, calc((50vw - 52.7px) / 11.75), 0.72rem); line-height: 1.3; }
   }
 
   /* ===== Блок «Ипотечный калькулятор» =====
@@ -6416,6 +6418,18 @@
        самая длинная строка ≈ 18,75em. */
     .expert-lead__text { font-size: min(0.9rem, calc((100vw - 90px) / 19)); }
   }
+
+  /* Ручные переносы на мобилке «как в макете»: у элементов .m-lines
+     на узком экране работают только .br-mobile, десктопные/маковские
+     переносы скрываются (пробелы рядом с ними сохранены). */
+  @media (max-width: 640px) {
+    .m-lines br:not(.br-mobile) { display: none; }
+    /* На узких экранах (~320–360px) самые длинные строки не влезали —
+       шрифт уменьшается ровно настолько, чтобы строки не рвались. */
+    .buy-desc.m-lines { font-size: min(0.95rem, calc((100vw - 105px) / 16.3)); }
+    .addl-card-body p.m-lines { font-size: min(0.85rem, calc((100vw - 121px) / 17.6)); }
+    .news-card-body p.m-lines { font-size: min(0.85rem, calc((100vw - 121px) / 17.3)); }
+  }
 </style>
 
 <body>
@@ -7225,7 +7239,7 @@
           </div>
           <div class="finish-feature-text">
             <strong>Стены</strong>
-            <span>обои под покраску, <br />ровные стены без дефектов</span>
+            <span>обои под покраску, <br />ровные стены <br class="br-mobile" />без дефектов</span>
           </div>
         </div>
 
@@ -7240,7 +7254,7 @@
           </div>
           <div class="finish-feature-text">
             <strong>Пол</strong>
-            <span>ламинат с влагостойкой <br />подложкой по всей квартире</span>
+            <span>ламинат с влагостойкой <br />подложкой по всей <br class="br-mobile" />квартире</span>
           </div>
         </div>
 
@@ -7254,7 +7268,7 @@
           </div>
           <div class="finish-feature-text">
             <strong>Окна</strong>
-            <span>двухкамерные стеклопакеты</span>
+            <span>двухкамерные <br class="br-mobile" />стеклопакеты</span>
           </div>
         </div>
 
@@ -7270,7 +7284,7 @@
           </div>
           <div class="finish-feature-text">
             <strong>Сантехника</strong>
-            <span>раковина со смесителем, <br />унитаз, ванна</span>
+            <span>раковина <br class="br-mobile" />со смесителем, <br />унитаз, ванна</span>
           </div>
         </div>
 
@@ -7298,7 +7312,7 @@
   <div class="buy-panel">
   <div class="buy-inner">
     <div class="buy-head">
-      <h2 class="offers-heading buy-heading">Способы покупки<span>выберите удобный для вас</span></h2>
+      <h2 class="offers-heading buy-heading">Способы покупки<span>выберите удобный <br class="br-mobile" />для вас</span></h2>
       <button type="button" class="addl-btn buy-more" onclick="openLeadModal()"><span class="addl-btn-label">Узнать подробнее</span><span class="icon-circle">→</span></button>
     </div>
     <div class="buy-track" role="list">
@@ -7310,7 +7324,7 @@
         </div>
         <div class="buy-card-bottom">
           <h3 class="buy-title">Ипотека</h3>
-          <p class="buy-desc">Подберём программу и банк, поможем<br class="br-desktop" /> собрать документы и получить одобрение.</p>
+          <p class="m-lines buy-desc">Подберём программу и банк, <br class="br-mobile" /> поможем <br class="br-desktop" /> собрать документы <br class="br-mobile" /> и получить одобрение.</p>
           <button type="button" class="buy-link" onclick="openLeadModal()">Оставить заявку <span aria-hidden="true">→</span></button>
         </div>
       </div>
@@ -7322,7 +7336,7 @@
         </div>
         <div class="buy-card-bottom">
           <h3 class="buy-title">Материнский капитал</h3>
-          <p class="buy-desc">Сертификат можно внести как первый<br class="br-desktop" /> взнос или направить на погашение ипотеки.</p>
+          <p class="m-lines buy-desc">Сертификат можно внести <br class="br-mobile" /> как первый <br class="br-desktop" /> взнос или направить <br class="br-mobile" /> на погашение ипотеки.</p>
           <button type="button" class="buy-link" onclick="openLeadModal()">Оставить заявку <span aria-hidden="true">→</span></button>
         </div>
       </div>
@@ -7334,7 +7348,7 @@
         </div>
         <div class="buy-card-bottom">
           <h3 class="buy-title">Военная ипотека</h3>
-          <p class="buy-desc">Покупка по накопительно-ипотечной<br class="br-desktop" /> системе — оформим сделку под ключ.</p>
+          <p class="m-lines buy-desc">Покупка по накопительно-<br class="br-mobile" />ипотечной <br class="br-desktop" /> системе — <br class="br-mobile" /> оформим сделку под ключ.</p>
           <button type="button" class="buy-link" onclick="openLeadModal()">Оставить заявку <span aria-hidden="true">→</span></button>
         </div>
       </div>
@@ -7346,7 +7360,7 @@
         </div>
         <div class="buy-card-bottom">
           <h3 class="buy-title">Оплата 100%</h3>
-          <p class="buy-desc">Единовременная оплата — самый<br class="br-desktop" /> короткий путь к ключам от квартиры.</p>
+          <p class="m-lines buy-desc">Единовременная оплата — <br class="br-mobile" /> самый <br class="br-desktop" /> короткий путь <br class="br-mobile" /> к ключам от квартиры.</p>
           <button type="button" class="buy-link" onclick="openLeadModal()">Оставить заявку <span aria-hidden="true">→</span></button>
         </div>
       </div>
@@ -7358,7 +7372,7 @@
         </div>
         <div class="buy-card-bottom">
           <h3 class="buy-title">Рассрочка</h3>
-          <p class="buy-desc">Оплата частями по согласованному<br class="br-desktop" /> графику — условия в отделе продаж.</p>
+          <p class="m-lines buy-desc">Оплата частями <br class="br-mobile" /> по согласованному <br class="br-desktop" /> графику — <br class="br-mobile" /> условия в отделе продаж.</p>
           <button type="button" class="buy-link" onclick="openLeadModal()">Оставить заявку <span aria-hidden="true">→</span></button>
         </div>
       </div>
@@ -7370,7 +7384,7 @@
         </div>
         <div class="buy-card-bottom">
           <h3 class="buy-title">Траншевая ипотека</h3>
-          <p class="buy-desc">Банк перечисляет деньги частями —<br class="br-desktop" /> до сдачи дома платёж заметно ниже.</p>
+          <p class="m-lines buy-desc">Банк перечисляет деньги <br class="br-mobile" /> частями — <br class="br-desktop" /> до сдачи дома <br class="br-mobile" /> платёж заметно ниже.</p>
           <button type="button" class="buy-link" onclick="openLeadModal()">Оставить заявку <span aria-hidden="true">→</span></button>
         </div>
       </div>
@@ -7382,7 +7396,7 @@
         </div>
         <div class="buy-card-bottom">
           <h3 class="buy-title">Семейная ипотека</h3>
-          <p class="buy-desc">Льготная ставка для семей с детьми —<br class="br-desktop" /> подберём программу под вашу ситуацию.</p>
+          <p class="m-lines buy-desc">Льготная ставка для семей <br class="br-mobile" /> с детьми — <br class="br-desktop" /> подберём программу <br class="br-mobile" /> под вашу ситуацию.</p>
           <button type="button" class="buy-link" onclick="openLeadModal()">Оставить заявку <span aria-hidden="true">→</span></button>
         </div>
       </div>
@@ -7394,7 +7408,7 @@
         </div>
         <div class="buy-card-bottom">
           <h3 class="buy-title">Сертификат</h3>
-          <p class="buy-desc">Оплата жилищным сертификатом или<br class="br-desktop" /> субсидией — проверим и оформим сделку.</p>
+          <p class="m-lines buy-desc">Оплата жилищным сертификатом <br class="br-mobile" /> или <br class="br-desktop" /> субсидией — проверим <br class="br-mobile" /> и оформим сделку.</p>
           <button type="button" class="buy-link" onclick="openLeadModal()">Оставить заявку <span aria-hidden="true">→</span></button>
         </div>
       </div>
@@ -7478,7 +7492,7 @@
         <div class="addl-card-overlay"></div>
         <div class="addl-card-body">
           <h3>Кладовые от 312 000 ₽</h3>
-          <p>Место для сезонных вещей, коляски<br class="br-desktop" /> и велосипеда — квартира остаётся<br class="br-desktop" /> свободной, а нужное всегда под рукой.</p>
+          <p class="m-lines">Место для сезонных вещей, <br class="br-mobile" /> коляски <br class="br-desktop" /> и велосипеда — квартира <br class="br-mobile" /> остаётся <br class="br-desktop" /> свободной, а нужное <br class="br-mobile" /> всегда под рукой.</p>
           <a href="#" class="addl-btn" onclick="openLeadModal(); return false;">Узнать подробнее<span class="icon-circle">→</span></a>
         </div>
       </article>
@@ -7488,7 +7502,7 @@
         <div class="addl-card-overlay"></div>
         <div class="addl-card-body">
           <h3>Коммерческая недвижимость</h3>
-          <p>Помещения свободного назначения<br class="br-mac" /> на первых этажах — <br class="addl-break" />под магазин, аптеку,<br class="br-mac" /> салон или офис, с отдельным входом с улицы.</p>
+          <p class="m-lines">Помещения свободного назначения <br class="br-mobile" /> <br class="br-mac" /> на первых этажах — <br class="addl-break" />под магазин, <br class="br-mobile" /> аптеку, <br class="br-mac" /> салон или офис, <br class="br-mobile" /> с отдельным входом с улицы.</p>
           <a href="https://developer34.ru/" target="_blank" rel="noopener" class="addl-btn">Смотреть подробнее<span class="icon-circle">→</span></a>
         </div>
       </article>
@@ -7498,7 +7512,7 @@
         <div class="addl-card-overlay"></div>
         <div class="addl-card-body">
           <h3>Вторичная продажа</h3>
-          <p>Поможем продать имеющуюся квартиру<br class="br-desktop" /> и оформить сделку так, чтобы деньги<br class="br-desktop" /> вовремя вышли на покупку новой.</p>
+          <p class="m-lines">Поможем продать имеющуюся <br class="br-mobile" /> квартиру <br class="br-desktop" /> и оформить сделку так, <br class="br-mobile" /> чтобы деньги <br class="br-desktop" /> вовремя <br class="br-mobile" /> вышли на покупку новой.</p>
           <a href="#" class="addl-btn" onclick="openLeadModal(); return false;">Узнать подробнее<span class="icon-circle">→</span></a>
         </div>
       </article>
@@ -7514,8 +7528,8 @@
     <div class="offices-inner">
 
       <div class="offices-head">
-        <h2 class="offices-heading">Приезжайте — <span>покажем на месте</span></h2>
-        <p class="offices-note">Консультация в любом из офисов продаж. Показ квартир и площадки — по предварительной записи.</p>
+        <h2 class="offices-heading">Приезжайте&nbsp;— <br class="br-mobile" /><span>покажем на месте</span></h2>
+        <p class="m-lines offices-note">Консультация в любом <br class="br-mobile" /> из офисов продаж. <br class="br-mobile" /> Показ квартир и площадки — <br class="br-mobile" /> по предварительной записи.</p>
       </div>
 
       <div class="offices-grid">
@@ -7534,7 +7548,7 @@
                 <li><strong>У ЖК «Герои поколений»</strong>справа от автосалона «Автопрестиж»</li>
               </ul>
             </div>
-            <p class="offices-desc">Ответим на вопросы по планировкам, ипотеке и срокам.<br />Перезвоним в течение 15 минут в рабочее время.</p>
+            <p class="m-lines offices-desc">Ответим на вопросы <br class="br-mobile" /> по планировкам, ипотеке и срокам. <br class="br-mobile" /> <br />Перезвоним в течение <br class="br-mobile" /> 15 минут в рабочее время.</p>
             <div class="offices-actions">
               <a href="#" class="offices-cta" onclick="openLeadModal(); return false;">Оставить заявку<span class="icon-circle">→</span></a>
               <div class="offices-social">
@@ -7571,7 +7585,7 @@
             <img src="assets/images/news-aerial.jpg" alt="ЖК Жить хорошо: всё включено" loading="lazy" />
           </div>
           <div class="news-card-body">
-            <h3>ЖК Жить хорошо:<br class="br-mac" /> всё включено</h3>
+            <h3 class="m-lines">ЖК Жить хорошо: <br class="br-mobile" /> <br class="br-mac" /> всё включено</h3>
             <p>Монолит-кирпич, своя котельная, закрытая территория: <br />что из этого действительно меняет жизнь.</p>
             <span class="news-btn">Читать статью<span class="icon-circle">→</span></span>
           </div>
@@ -7593,8 +7607,8 @@
             <img src="assets/images/news-students-v3.jpg" alt="Сколько стоят четыре года учёбы студента" loading="lazy" />
           </div>
           <div class="news-card-body">
-            <h3>Сколько стоят четыре<br class="br-mac" /> года учёбы студента</h3>
-            <p>3 сценария студента — общежитие,<br class="br-mac" /> съёмная квартира <br class="br-desktop-only" />и покупка своей рядом с вузом.</p>
+            <h3 class="m-lines">Сколько стоят четыре <br class="br-mobile" /> <br class="br-mac" /> года учёбы студента</h3>
+            <p class="m-lines">3 сценария студента — общежитие, <br class="br-mobile" /> <br class="br-mac" /> съёмная квартира <br class="br-desktop-only" />и покупка <br class="br-mobile" /> своей рядом с вузом.</p>
             <span class="news-btn">Читать статью<span class="icon-circle">→</span></span>
           </div>
         </a>
