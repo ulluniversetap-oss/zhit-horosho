@@ -6337,8 +6337,8 @@
 
     /* Ручные переносы в коротких текстах карточек — под десктоп;
        на узком экране оставляли висячие обрывки строк. */
-    .trust-mini-text br,
-    .news-card p br { display: none; }
+    .trust-mini-text br:not(.br-mobile),
+    .news-card p br:not(.br-mobile) { display: none; }
   }
 
   /* «Всё нужное — в пешей доступности» на мобилке/планшете: один белый
@@ -6387,6 +6387,34 @@
        вниз, оставляя над ним пустые 56px. Тот же «уход» дома под нижний
        край делаем отрицательным margin — место под ним не резервируется. */
     .b2-house { margin-top: 1.4rem; bottom: auto; margin-bottom: -3.5rem; }
+  }
+
+  /* Текст карточки «162» на мобилке разбит вручную (.br-mobile) по
+     просьбе. Самая длинная строка ≈ 19,8em: на экранах уже ~360px
+     шрифт чуть уменьшается, чтобы строки не переносились второй раз. */
+  @media (max-width: 640px) {
+    .b2-lead { font-size: min(0.95rem, calc((96.25vw - 2.8rem) / 20)); }
+  }
+
+  /* «Семье с детьми» — ручные переносы на мобилке (.br-mobile); самая
+     длинная строка ≈ 19,4em, на узких экранах шрифт чуть меньше. */
+  @media (max-width: 640px) {
+    #who-its-for .scenario-mini-text { font-size: min(0.9rem, calc((100vw - 62px) / 19.6)); }
+    .scenario-mini--3 .scenario-mini-text { font-size: min(0.9rem, calc((100vw - 62px) / 19.2)); }
+  }
+
+  /* Блок «Скачайте презентацию» — ручные переносы текста на мобилке;
+     самая длинная строка ≈ 18,8em, на узких экранах шрифт чуть меньше. */
+  @media (max-width: 640px) {
+    .leadgen-content > p:not(.leadgen-disclaimer) { font-size: min(0.95rem, calc((100vw - 62px) / 19.1)); }
+  }
+
+  @media (max-width: 640px) {
+    /* Согласие под кнопкой «Скачать презентацию»: вторая строка ≈ 22,2em. */
+    .leadgen-content > .leadgen-disclaimer { font-size: min(0.78rem, calc((100vw - 62px) / 22.4)); }
+    /* «Подбор с экспертом» — ручные переносы; поля блока по 45px,
+       самая длинная строка ≈ 18,75em. */
+    .expert-lead__text { font-size: min(0.9rem, calc((100vw - 90px) / 19)); }
   }
 </style>
 
@@ -6553,7 +6581,7 @@
       <img class="b2-house" src="assets/images/b2-house-cut.webp" alt="Монолитно-кирпичный дом «Жить хорошо»" />
       <div class="b2-hero-copy">
         <p class="b2-big"><span class="b2-sr">162 </span>квартиры<br /><a class="b2-big-pill" href="#layouts">в камерном доме <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a></p>
-        <p class="b2-lead"><b>Редкость для Советского района.</b> Монолитно-кирпичный дом, где не придётся толкаться в длинных коридорах, искать парковку во дворе и ждать лифт по утрам. «Жить хорошо» — не просто название, а образ жизни.</p>
+        <p class="b2-lead"><b>Редкость для Советского района.</b> <br class="br-mobile" />Монолитно-кирпичный дом, <br class="br-mobile" />где не придётся толкаться в длинных <br class="br-mobile" />коридорах, искать парковку во дворе <br class="br-mobile" />и ждать лифт по утрам. «Жить хорошо»&nbsp;— <br class="br-mobile" />не просто название, а образ жизни.</p>
       </div>
     </div>
   </div>
@@ -6586,7 +6614,7 @@
   <img class="scenario-mini-bg" src="assets/images/scenario-mini-family-bg.jpg" alt="Семья с детьми в квартире ЖК «Жить хорошо»" />
   <div class="scenario-mini-inner">
     <h2 class="scenario-mini-heading">Семье с детьми</h2>
-    <p class="scenario-mini-text">Школа № 54, детский сад и больница № 7 — в пешей доступности.<br />Закрытый двор с видеонаблюдением и детской площадкой.</p>
+    <p class="scenario-mini-text">Школа №&nbsp;54, детский сад <br class="br-mobile" />и больница №&nbsp;7&nbsp;— в пешей доступности.<br />Закрытый двор с видеонаблюдением <br class="br-mobile" />и детской площадкой.</p>
     <div class="scenario-mini-panel">
       <div class="scenario-mini-plan" data-plans="[{&quot;src&quot;: &quot;assets/images/plan-2k-51.jpg&quot;, &quot;caption&quot;: &quot;2-комнатная · 51,83 м²&quot;}, {&quot;src&quot;: &quot;assets/images/plan-3k-68.jpg&quot;, &quot;caption&quot;: &quot;3-комнатная · 68,71 м²&quot;}]"><img src="assets/images/plan-2k-51.jpg" alt="Планировка: семья с детьми, 2 комнаты 51,83 м²" /><button type="button" class="scenario-mini-zoom" aria-label="Смотреть планировки крупно"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
       <div class="scenario-mini-content">
@@ -6612,7 +6640,7 @@
   <img class="scenario-mini-bg" src="assets/images/scenario-mini-student-bg-v2.jpg" alt="Родителям студента — комната для учёбы в квартире ЖК «Жить хорошо»" />
   <div class="scenario-mini-inner">
     <h2 class="scenario-mini-heading">Родителям студента</h2>
-    <p class="scenario-mini-text">Аграрный, Кооперативный институт и Медколледж — рядом.<br />Четыре года аренды стоят дороже первоначального взноса.</p>
+    <p class="scenario-mini-text">Аграрный, Кооперативный институт <br class="br-mobile" />и Медколледж&nbsp;— рядом.<br />Четыре года аренды стоят дороже <br class="br-mobile" />первоначального взноса.</p>
     <div class="scenario-mini-panel">
       <div class="scenario-mini-plan" data-plans="[{&quot;src&quot;: &quot;assets/images/plan-1k-40.jpg&quot;, &quot;caption&quot;: &quot;1-комнатная · 40,08 м²&quot;}, {&quot;src&quot;: &quot;assets/images/plan-1k-32.jpg&quot;, &quot;caption&quot;: &quot;1-комнатная · 32,71 м²&quot;}]"><img src="assets/images/plan-1k-40.jpg" alt="Планировка: родителям студента, 1 комната 40,08 м²" /><button type="button" class="scenario-mini-zoom" aria-label="Смотреть планировки крупно"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
       <div class="scenario-mini-content">
@@ -6641,7 +6669,7 @@
   <img class="scenario-mini-bg" src="assets/images/scenario-mini-invest-bg.jpg" alt="Под аренду и инвестицию — передача ключей от квартиры арендатору" />
   <div class="scenario-mini-inner">
     <h2 class="scenario-mini-heading">Под аренду<br />и инвестицию</h2>
-    <p class="scenario-mini-text">Три учебных заведения в шаге ходьбы дают арендный спрос круглый год.<br />Компактные площади сдаются быстрее и ликвиднее при перепродаже.</p>
+    <p class="scenario-mini-text">Три учебных заведения в шаге ходьбы <br class="br-mobile" />дают арендный спрос круглый год.<br />Компактные площади сдаются быстрее <br class="br-mobile" />и ликвиднее при перепродаже.</p>
     <div class="scenario-mini-panel">
       <div class="scenario-mini-plan" data-plans="[{&quot;src&quot;: &quot;assets/images/plan-1k-32.jpg&quot;, &quot;caption&quot;: &quot;1-комнатная · 32,71 м²&quot;}, {&quot;src&quot;: &quot;assets/images/plan-1k-40.jpg&quot;, &quot;caption&quot;: &quot;1-комнатная · 40,08 м²&quot;}]"><img src="assets/images/plan-1k-32.jpg" alt="Планировка: под аренду и инвестицию, 1 комната 32,71 м²" /><button type="button" class="scenario-mini-zoom" aria-label="Смотреть планировки крупно"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
       <div class="scenario-mini-content">
@@ -6980,7 +7008,7 @@
       </svg>
     </div>
     <h2 class="trust-mini-heading">Двор для детей и отдыха</h2>
-    <p class="trust-mini-text">Огороженная территория с детской площадкой и зеленью —<br class="br-mac" /> безопасно гулять и проводить время вместе.</p>
+    <p class="trust-mini-text">Огороженная территория с детской <br class="br-mobile" />площадкой и зеленью&nbsp;—<br class="br-mac" /> безопасно <br class="br-mobile" />гулять и проводить время вместе.</p>
   </div>
 </section>
 
@@ -6996,7 +7024,7 @@
       </svg>
     </div>
     <h2 class="trust-mini-heading">Контроль доступа</h2>
-    <p class="trust-mini-text">Огороженная территория и видеонаблюдение<br />на входных группах и по периметру двора.</p>
+    <p class="trust-mini-text">Огороженная территория <br class="br-mobile" />и видеонаблюдение <br />на входных <br class="br-mobile" />группах и по периметру двора.</p>
   </div>
 </section>
 
@@ -7018,8 +7046,8 @@
         <rect x="10.5" y="17" width="3" height="4"/>
       </svg>
     </div>
-    <h2 class="trust-mini-heading trust-mini-heading--nowrap">162 квартиры на 2 подъезда</h2>
-    <p class="trust-mini-text">Меньше соседей на этаже, меньше нагрузки на лифты, <br />двор рассчитан на реальное число жителей.</p>
+    <h2 class="trust-mini-heading trust-mini-heading--nowrap">162 квартиры <br class="br-mobile" />на&nbsp;2 подъезда</h2>
+    <p class="trust-mini-text">Меньше соседей на этаже, меньше <br class="br-mobile" />нагрузки на лифты, <br />двор рассчитан <br class="br-mobile" />на реальное число жителей.</p>
   </div>
 </section>
 
@@ -7030,7 +7058,7 @@
 <section class="leadgen">
   <div class="leadgen-content">
     <h2>Скачайте презентацию<br />ЖК «Жить хорошо»</h2>
-    <p>Подберём актуальные предложения под вашу задачу и бюджет<br class="br-mac" /> и проведём через всю сделку — от подбора программы до одобрения банком.</p>
+    <p>Подберём актуальные предложения <br class="br-mobile" />под вашу задачу и бюджет<br class="br-mac" /> и проведём <br class="br-mobile" />через всю сделку&nbsp;— от подбора <br class="br-mobile" />программы до одобрения банком.</p>
     <form class="leadgen-form" onsubmit="return false;">
       <input class="leadgen-input" type="text" name="name" placeholder="Ваше имя" />
       <input class="leadgen-input" type="tel" name="phone" placeholder="+7 (999) 999-99-99" inputmode="tel" autocomplete="tel" maxlength="18" />
@@ -7039,7 +7067,7 @@
         <span class="icon-circle">→</span>
       </button>
     </form>
-    <p class="leadgen-disclaimer">Нажимая кнопку, вы соглашаетесь с <a href="/privacy">политикой обработки персональных данных</a></p>
+    <p class="leadgen-disclaimer">Нажимая кнопку, вы соглашаетесь <br class="br-mobile" />с&nbsp;<a href="/privacy">политикой обработки персональных данных</a></p>
   </div>
 
   <div class="leadgen-mockup">
@@ -7148,7 +7176,7 @@
 
     <div class="expert-lead__content">
       <h2 class="expert-lead__heading">Оставьте заявку<br />на подбор квартиры<br />с экспертом</h2>
-      <p class="expert-lead__text">Подберём 3–5 подходящих вариантов из 162 квартир,<br class="br-mac" /> рассчитаем ипотечный платёж и пришлём презентацию с планировками.</p>
+      <p class="expert-lead__text">Подберём 3–5 подходящих вариантов <br class="br-mobile" />из 162 квартир,<br class="br-mac" /> рассчитаем ипотечный <br class="br-mobile" />платёж и пришлём презентацию <br class="br-mobile" />с планировками.</p>
       <div class="expert-lead__contacts">
         <p>Отдел продаж · ул. Советская, 28</p>
         <p>Ежедневно 8:00–20:00 · <a href="tel:+78442204082">+7 (844) 220-40-82</a></p>
@@ -7415,7 +7443,7 @@
 
     <div class="expert-lead__content">
       <h2 class="expert-lead__heading">Оставьте заявку<br />на подбор квартиры<br />с экспертом</h2>
-      <p class="expert-lead__text">Подберём 3–5 подходящих вариантов из 162 квартир,<br class="br-mac" /> рассчитаем ипотечный платёж и пришлём презентацию с планировками.</p>
+      <p class="expert-lead__text">Подберём 3–5 подходящих вариантов <br class="br-mobile" />из 162 квартир,<br class="br-mac" /> рассчитаем ипотечный <br class="br-mobile" />платёж и пришлём презентацию <br class="br-mobile" />с планировками.</p>
       <div class="expert-lead__contacts">
         <p>Отдел продаж · ул. Советская, 28</p>
         <p>Ежедневно 8:00–20:00 · <a href="tel:+78442204082">+7 (844) 220-40-82</a></p>
@@ -9338,11 +9366,17 @@
   if (!house) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var ticking = false;
+  var MOBILE = window.matchMedia('(max-width: 900px)');
   function ease(p) { return 1 - Math.pow(1 - p, 3); }
   function update() {
     ticking = false;
     var r = card.getBoundingClientRect(), vh = window.innerHeight;
     var p = (vh - r.top) / (vh * 0.75);
+    /* На мобилке карточка высокая и дом стоит в самом её низу: по верху
+       карточки он успевал «выехать» раньше, чем попадал в кадр. Там
+       считаем от места самого дома (offsetTop — без учёта сдвига):
+       выезжает, пока его верх идёт от низа экрана до ~трети экрана. */
+    if (MOBILE.matches) p = (vh - (r.top + house.offsetTop)) / (vh * 0.65);
     p = Math.max(0, Math.min(1, p));
     var travel = house.offsetHeight * 0.55;
     house.style.setProperty('--b2-rise', ((1 - ease(p)) * travel).toFixed(1) + 'px');
