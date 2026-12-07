@@ -6624,41 +6624,6 @@
   .lead-form-success strong { font-size: 1.15rem; }
   .lead-form-success span { font-size: 0.9rem; opacity: 0.8; }
   .lead-form-success a { color: inherit; text-decoration: underline; }
-
-  /* ПК: шапка закреплена при прокрутке. Остаётся на своём месте над
-     главным экраном, а после прокрутки получает тёмную подложку
-     и становится компактнее. Hero поднят по z-index, чтобы шапка была
-     над всеми следующими блоками (у них z-index до 7). */
-  @media (min-width: 901px) {
-    .hero { z-index: 90; }
-    .header {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      max-width: 1920px;
-      margin: 0 auto;
-      z-index: 90;
-      box-sizing: border-box;
-      padding: var(--space-28_8) var(--space-57_6);
-      background: rgba(14, 17, 24, 0);
-      -webkit-backdrop-filter: blur(0);
-      backdrop-filter: blur(0);
-      transition: background-color .3s ease, padding .3s ease, box-shadow .3s ease, backdrop-filter .3s ease, -webkit-backdrop-filter .3s ease;
-    }
-    /* Шапка вынута из потока — место под неё резервируем в hero. */
-    .hero__inner { padding-top: calc(var(--space-28_8) + 4.3rem); justify-content: flex-end; }
-    .header.is-stuck {
-      padding-top: 0.7rem;
-      padding-bottom: 0.7rem;
-      background: rgba(14, 17, 24, 0.82);
-      -webkit-backdrop-filter: blur(16px);
-      backdrop-filter: blur(16px);
-      box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.25);
-    }
-    /* Якорные переходы не прячут заголовок блока под шапкой. */
-    html { scroll-padding-top: 6rem; }
-  }
 </style>
 
 <body>
@@ -9945,17 +9910,6 @@
       var t = e.target.closest('[onclick*="openLeadModal"]');
       if (t) window.__leadFrom = describe(t);
     }, true);
-  })();
-</script>
-
-<script>
-  // Шапка на ПК: после небольшой прокрутки добавляем тёмную подложку.
-  (function () {
-    var h = document.querySelector('.header');
-    if (!h) return;
-    function upd() { h.classList.toggle('is-stuck', (window.pageYOffset || document.documentElement.scrollTop) > 24); }
-    window.addEventListener('scroll', upd, { passive: true });
-    upd();
   })();
 </script>
 </body>
