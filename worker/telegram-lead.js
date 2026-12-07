@@ -8,11 +8,15 @@
  *   ALLOWED_ORIGINS  — адреса сайта через запятую,
  *                      например: https://zhit-horosho.ru,https://www.zhit-horosho.ru
  *
- * Macro CRM (необязательно; без этих секретов заявки идут только в Telegram):
- *   MACRO_DOMAIN      — «Сайт (домен)» из Macro: Компания → Интеграции  (Secret)
- *   MACRO_APP_SECRET  — «Защищенный ключ (app_secret)» оттуда же        (Secret)
- *   MACRO_LEAD_URL    — необязательно, по умолчанию
- *                       https://api.macroserver.ru/estate/request/
+ * Macro CRM, API v2, метод estateBuy/create (без MACRO_API_KEY заявки идут
+ * только в Telegram):
+ *   MACRO_API_KEY     — API-ключ «macro-…» из Macro: Компания → API-ключи,
+ *                       с доступом к estateBuy/create  (Secret)
+ *   MACRO_HOST        — необязательно, по умолчанию https://api.macro.sbercrm.com/v2
+ *   MACRO_DOMAIN      — необязательно, сайт из «Компания → Интеграции»,
+ *                       по умолчанию zhit-horosho.ru (по его настройкам
+ *                       распределяется заявка)
+ *   MACRO_COMPLEX_ID  — необязательно, ID ЖК: попадёт в «интересующий ЖК»
  *
  * Токены хранятся только здесь и в код сайта не попадают.
  */
@@ -46,60 +50,58 @@ function esc(v, max = 300) {
     .replace(/>/g, '&gt;');
 }
 
-async function md5hex(str) {
-  // В Cloudflare Workers crypto.subtle поддерживает MD5.
-  const buf = await crypto.subtle.digest('MD5', new TextEncoder().encode(str));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
+// Заявка в Macro CRM через API v2: POST {host}/estateBuy/create, JSON, Bearer-ключ.
+// Ответ 200: { estate: {id}, contact: {id}, manager: {id} };
+// ошибки: 400/422 { error: true, message }.
+async function sendToMacro(env, d, request) {
+  const key = String(env.MACRO_API_KEY || '').trim();
+  if (!key) return { skipped: true };
+  const host = String(env.MACRO_HOST || 'https://api.macro.sbercrm.com/v2').replace(/\/+$/, '');
+  const domain = String(env.MACRO_DOMAIN || 'zhit-horosho.ru').trim();
 
-// Заявка в Macro CRM: POST form-urlencoded,
-// token = md5(domain + time + app_secret), time — unix timestamp в секундах.
-async function sendToMacro(env, d) {
-  const domain = String(env.MACRO_DOMAIN || '').trim();
-  const secret = String(env.MACRO_APP_SECRET || '').trim();
-  if (!domain || !secret) return { skipped: true };
-
-  const time = String(Math.floor(Date.now() / 1000));
-  const p = new URLSearchParams();
-  p.set('domain', domain);
-  p.set('time', time);
-  p.set('token', await md5hex(domain + time + secret));
-  p.set('action', 'buy');
-  p.set('name', String(d.name || 'Без имени').slice(0, 80));
-  p.set('phone', String(d.phone || '').slice(0, 30));
-  if (d.email) p.set('email', String(d.email).slice(0, 100));
-  p.set('tags', 'Сайт');
-
-  const msg = ['Заявка с сайта zhit-horosho.ru', 'Форма: ' + (d.source || 'не указана')];
+  const msg = ['Заявка с сайта ' + domain, 'Форма: ' + (d.source || 'не указана')];
   if (d.callback) msg.push('Удобное время: ' + d.callback);
   if (d.page) msg.push('Страница: ' + d.page);
-  p.set('message', msg.join('\n').slice(0, 1000));
 
+  const utm = { channel_medium: 'website', channel_name: domain, channel_type: 'www' };
   // UTM-метки: сайт присылает их строкой вида utm_source=...&utm_medium=...
   if (d.utm) {
     try {
       const u = new URLSearchParams(String(d.utm).replace(/^\?/, ''));
-      for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
-        const v = u.get(k);
-        if (v) p.set(k, v.slice(0, 200));
+      for (const [k, v] of u) {
+        if (/^(utm|yandex|google)_[a-z0-9_]+$/i.test(k) && v) utm[k] = v.slice(0, 200);
       }
     } catch (e) {}
   }
+  const ip = request.headers.get('CF-Connecting-IP');
+  if (ip) utm.ip = ip;
+  const ua = request.headers.get('User-Agent');
+  if (ua) utm.user_agent = ua.slice(0, 300);
 
-  const url = env.MACRO_LEAD_URL || 'https://api.macroserver.ru/estate/request/';
-  const res = await fetch(url, {
+  const body = {
+    action: 'buy',
+    domain,
+    name: String(d.name || '').slice(0, 80) || undefined,
+    phones: [String(d.phone || '').slice(0, 30)],
+    email: d.email ? String(d.email).slice(0, 100) : undefined,
+    message: msg.join('\n').slice(0, 2000),
+    tags: 'Сайт',
+    utm,
+  };
+  const complex = parseInt(env.MACRO_COMPLEX_ID, 10);
+  if (complex > 0) body.estate_buy_complexInterest = complex;
+
+  const res = await fetch(host + '/estateBuy/create', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: p.toString(),
+    headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
   });
   const text = (await res.text()).slice(0, 500);
   console.log('macro', res.status, text);
-  let bad = !res.ok;
-  try {
-    const j = JSON.parse(text);
-    if (j && (j.success === false || j.error || j.errors)) bad = true;
-  } catch (e) {}
-  return bad ? { ok: false, status: res.status, text } : { ok: true };
+  let j = null;
+  try { j = JSON.parse(text); } catch (e) {}
+  if (!res.ok || !j || j.error) return { ok: false, status: res.status, text: (j && j.message) || text };
+  return { ok: true, id: j.estate && j.estate.id };
 }
 
 export default {
@@ -160,7 +162,7 @@ export default {
     // Macro отправляем параллельно и не заставляем посетителя ждать.
     // Если Macro не принял заявку — пишем об этом в ту же группу,
     // чтобы заявка не потерялась.
-    const macro = sendToMacro(env, d)
+    const macro = sendToMacro(env, d, request)
       .catch((e) => ({ ok: false, text: String(e && e.message || e) }))
       .then((r) => {
         if (r.skipped || r.ok) return;

@@ -32,18 +32,23 @@ curl -X POST https://zhit-horosho-leads.<аккаунт>.workers.dev \
 
 ## Macro CRM
 
-Воркер параллельно отправляет каждую заявку в Macro CRM (тип «заявка на покупку»,
-тег «Сайт», в комментарии — форма, удобное время и страница, плюс UTM-метки).
-Если секреты не заданы, заявки идут только в Telegram. Если Macro заявку не принял,
-в Telegram-группу приходит отдельное сообщение «⚠️ … не попала в Macro CRM».
+Воркер параллельно создаёт каждую заявку в Macro CRM через API v2
+(метод `estateBuy/create`, тип `buy`): имя, телефон, email, тег «Сайт»,
+в примечании — форма, удобное время и страница, плюс UTM-метки, IP и браузер.
+Заявка распределяется по настройкам сайта `zhit-horosho.ru` из «Компания → Интеграции».
+Если `MACRO_API_KEY` не задан, заявки идут только в Telegram. Если Macro заявку
+не принял, в Telegram-группу приходит отдельное сообщение «⚠️ … не попала в Macro CRM».
 
-1. В Macro CRM: **Компания → Интеграции** → добавить сайт (название любое).
-   Скопировать «Сайт (домен)» и «Защищенный ключ (app_secret)».
+1. API-ключ: тот же, что в GitHub-секрете `MACRO_API_KEY` (Macro: Компания → API-ключи).
+   GitHub значение секрета не показывает, поэтому скопируйте ключ из Macro.
+   У ключа должен быть доступ к методу `estateBuy/create`.
 2. В Cloudflare: Worker → Settings → Variables and Secrets:
-   - `MACRO_DOMAIN` (Secret) — «Сайт (домен)»;
-   - `MACRO_APP_SECRET` (Secret) — app_secret;
-   - `MACRO_LEAD_URL` (Text, необязательно) — адрес API, по умолчанию
-     `https://api.macroserver.ru/estate/request/`.
+   - `MACRO_API_KEY` (Secret) — ключ `macro-…`;
+   - `MACRO_COMPLEX_ID` (Text, необязательно) — ID ЖК, тот же, что в GitHub-переменной;
+   - `MACRO_HOST` (Text, необязательно) — по умолчанию `https://api.macro.sbercrm.com/v2`;
+   - `MACRO_DOMAIN` (Text, необязательно) — по умолчанию `zhit-horosho.ru`.
 3. Обновить код воркера (Edit code → вставить `worker/telegram-lead.js` → Deploy)
-   и отправить тестовую заявку тем же `curl`, что выше. Ответ Macro виден в логах
-   воркера (Observability / `wrangler tail`, строка `macro <статус> <ответ>`).
+   и отправить тестовую заявку. Ответ Macro виден в логах воркера
+   (Observability / `wrangler tail`, строка `macro <статус> <ответ>`).
+
+Документация API: https://api.macro.sbercrm.com/docs/api/v2
