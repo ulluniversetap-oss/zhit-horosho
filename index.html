@@ -726,8 +726,18 @@
       right: auto;
       bottom: auto;
       width: 100%;
-      justify-content: space-between;
+      justify-content: center;
       margin-top: var(--space-32);
+      /* Текст по центру между левым краем кнопки и левым краем круга:
+         справа резервируем место под круг, сам круг — absolute. */
+      padding: 0.4rem calc(3rem + 0.4rem) 0.4rem 0;
+      min-height: 3.8rem;
+    }
+    .cta .icon-circle {
+      position: absolute;
+      right: 0.4rem;
+      top: 50%;
+      transform: translateY(-50%);
     }
   }
 
@@ -6563,6 +6573,38 @@
     .offers .oc--light:hover { background-color: #ffffff; }
     .block-gap:has(+ .offers), .offers + .block-gap { height: 2rem; }
   }
+
+  /* Мобилка: кнопка «Оставить заявку» в блоке с экспертом — высота
+     и круг как у остальных кнопок (3.6rem / 2.9rem). */
+  @media (max-width: 640px) {
+    .expert-lead__form .leadgen-submit {
+      height: 3.6rem;
+      padding: 0 calc(2.9rem + 0.35rem) 0 0;
+      font-size: 0.88rem;
+    }
+    .expert-lead__form .leadgen-submit .icon-circle { width: 2.9rem; height: 2.9rem; right: 0.35rem; }
+    .expert-lead__form .leadgen-submit::before { width: 2.9rem; height: 2.9rem; right: 0.35rem; }
+  }
+
+  /* Мобилка: «Подбор с экспертом» — ровные расстояния между заголовком,
+     текстом, контактами и формой; телефон на своей строке без висящей «·». */
+  @media (max-width: 640px) {
+    .expert-lead__inner { gap: 1.6rem; }
+    .expert-lead__heading { margin-bottom: 1rem; }
+    .expert-lead__text { margin-bottom: 1.2rem; }
+    .expert-lead__form { gap: 0.75rem; }
+    .expert-lead__contacts .el-dot { display: none; }
+  }
+
+  /* Мобилка: «Способы покупки» — без кнопки «Узнать подробнее», заголовок по центру. */
+  @media (max-width: 900px) {
+    .buy-head .buy-more { display: none; }
+    .buy-head { align-items: stretch; }
+    .buy-head .buy-heading { text-align: center; max-width: none; width: 100%; }
+  }
+
+  /* picture-обёртка не должна ломать абсолютное позиционирование фона */
+  .scenario-mini-pic { display: contents; }
 </style>
 
 <body>
@@ -6758,7 +6800,7 @@
      присланному референсу (Figma-фрейм). Все 3 сценария теперь в виде
      одинаковых .scenario-mini-секций. ЛОКАЛЬНО, НЕ ЗАПУШЕНО. -->
 <section class="scenario-mini" id="who-its-for">
-  <img class="scenario-mini-bg" src="assets/images/scenario-mini-family-bg.jpg" alt="Семья с детьми в квартире ЖК «Жить хорошо»" />
+  <picture class="scenario-mini-pic"><source media="(max-width: 900px)" srcset="assets/images/scenario-mini-family-bg-mobile.webp" /><img class="scenario-mini-bg" src="assets/images/scenario-mini-family-bg.jpg" alt="Семья с детьми в квартире ЖК «Жить хорошо»" /></picture>
   <div class="scenario-mini-inner">
     <h2 class="scenario-mini-heading">Семье с детьми</h2>
     <p class="scenario-mini-text">Школа №&nbsp;54, детский сад <br class="br-mobile" />и больница №&nbsp;7&nbsp;— в пешей доступности.<br />Закрытый двор с видеонаблюдением <br class="br-mobile" />и детской площадкой.</p>
@@ -6784,7 +6826,7 @@
      карточки .scenario-card ниже (теперь удалённой оттуда), фон — фото
      присланное для этого сценария. ЛОКАЛЬНО, НЕ ЗАПУШЕНО. -->
 <section class="scenario-mini scenario-mini--2">
-  <img class="scenario-mini-bg" src="assets/images/scenario-mini-student-bg-v2.jpg" alt="Родителям студента — комната для учёбы в квартире ЖК «Жить хорошо»" />
+  <picture class="scenario-mini-pic"><source media="(max-width: 900px)" srcset="assets/images/scenario-mini-student-bg-mobile.webp" /><img class="scenario-mini-bg" src="assets/images/scenario-mini-student-bg-v2.jpg" alt="Родителям студента — комната для учёбы в квартире ЖК «Жить хорошо»" /></picture>
   <div class="scenario-mini-inner">
     <h2 class="scenario-mini-heading">Родителям студента</h2>
     <p class="scenario-mini-text">Аграрный, Кооперативный институт <br class="br-mobile" />и Медколледж&nbsp;— рядом.<br />Четыре года аренды стоят дороже <br class="br-mobile" />первоначального взноса.</p>
@@ -6813,7 +6855,7 @@
      просьбе «фото тоже оставь, которые с интерьером у действующей 3-й
      плашки». ЛОКАЛЬНО, НЕ ЗАПУШЕНО. -->
 <section class="scenario-mini scenario-mini--3">
-  <img class="scenario-mini-bg" src="assets/images/scenario-mini-invest-bg.jpg" alt="Под аренду и инвестицию — передача ключей от квартиры арендатору" />
+  <picture class="scenario-mini-pic"><source media="(max-width: 900px)" srcset="assets/images/scenario-mini-invest-bg-mobile.webp" /><img class="scenario-mini-bg" src="assets/images/scenario-mini-invest-bg.jpg" alt="Под аренду и инвестицию — передача ключей от квартиры арендатору" /></picture>
   <div class="scenario-mini-inner">
     <h2 class="scenario-mini-heading">Под аренду<br />и инвестицию</h2>
     <p class="scenario-mini-text">Три учебных заведения в шаге ходьбы <br class="br-mobile" />дают арендный спрос круглый год.<br />Компактные площади сдаются быстрее <br class="br-mobile" />и ликвиднее при перепродаже.</p>
@@ -7342,7 +7384,7 @@
       <p class="expert-lead__text">Подберём 3–5 подходящих вариантов <br class="br-mobile" />из 162 квартир,<br class="br-mac" /> рассчитаем ипотечный <br class="br-mobile" />платёж и пришлём презентацию <br class="br-mobile" />с планировками.</p>
       <div class="expert-lead__contacts">
         <p>Отдел продаж · ул.&nbsp;Советская,&nbsp;28</p>
-        <p>Ежедневно 8:00–20:00 · <a href="tel:+78442204082">+7 (844) 220-40-82</a></p>
+        <p>Ежедневно 8:00–20:00<span class="el-dot"> · </span><br class="br-mobile" /><a href="tel:+78442204082">+7 (844) 220-40-82</a></p>
       </div>
     </div>
 
@@ -7350,7 +7392,7 @@
       <input class="leadgen-input" type="text" name="name" placeholder="Имя" />
       <input class="leadgen-input" type="tel" name="phone" placeholder="+7 (999) 999-99-99" inputmode="tel" autocomplete="tel" maxlength="18" />
       <button type="submit" class="leadgen-submit">
-        Получить подборку квартир
+        Оставить заявку
         <span class="icon-circle">→</span>
       </button>
       <p class="expert-lead__disclaimer">Нажимая кнопку, вы соглашаетесь<br />с <a href="/privacy">политикой обработки персональных данных</a></p>
@@ -7609,7 +7651,7 @@
       <p class="expert-lead__text">Подберём 3–5 подходящих вариантов <br class="br-mobile" />из 162 квартир,<br class="br-mac" /> рассчитаем ипотечный <br class="br-mobile" />платёж и пришлём презентацию <br class="br-mobile" />с планировками.</p>
       <div class="expert-lead__contacts">
         <p>Отдел продаж · ул.&nbsp;Советская,&nbsp;28</p>
-        <p>Ежедневно 8:00–20:00 · <a href="tel:+78442204082">+7 (844) 220-40-82</a></p>
+        <p>Ежедневно 8:00–20:00<span class="el-dot"> · </span><br class="br-mobile" /><a href="tel:+78442204082">+7 (844) 220-40-82</a></p>
       </div>
     </div>
 
@@ -7617,7 +7659,7 @@
       <input class="leadgen-input" type="text" name="name" placeholder="Имя" />
       <input class="leadgen-input" type="tel" name="phone" placeholder="+7 (999) 999-99-99" inputmode="tel" autocomplete="tel" maxlength="18" />
       <button type="submit" class="leadgen-submit">
-        Получить подборку квартир
+        Оставить заявку
         <span class="icon-circle">→</span>
       </button>
       <p class="expert-lead__disclaimer">Нажимая кнопку, вы соглашаетесь<br />с <a href="/privacy">политикой обработки персональных данных</a></p>
