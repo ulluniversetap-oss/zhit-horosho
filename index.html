@@ -681,10 +681,12 @@
 
     /* Текст по центру между левым краем кнопки и кругом: круг — absolute,
        справа резервируется его ширина + отступ. */
-    .mobile-nav__contacts .contact-btn { width: 100%; justify-content: center; padding: 0 calc(3.22rem + 0.5rem) 0 0; }
+    /* Размер, жирность и круг — как у кнопки «Подобрать квартиру сейчас» на главном экране. */
+    .mobile-nav__contacts .contact-btn { width: 100%; justify-content: center; padding: 0 calc(3rem + 0.4rem) 0 0; height: 3.8rem; font-size: 0.9rem; font-weight: 700; }
+    .mobile-nav__contacts .contact-btn::before { width: 3rem; height: 3rem; right: 0.4rem; }
     /* Отступ от «Написать в MAX» до кнопки = отступу от линии до номера (2rem; 0.75rem уже даёт gap). */
     .mobile-nav__contacts .contact-btn { margin-top: 1.25rem; }
-    .mobile-nav__contacts .contact-btn .icon-circle { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); }
+    .mobile-nav__contacts .contact-btn .icon-circle { position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%); width: 3rem; height: 3rem; }
 
     /* Пока меню открыто — страница за ним не скроллится. */
     body.nav-open { overflow: hidden; }
@@ -711,7 +713,7 @@
 
     .content { gap: var(--space-16); }
 
-    .badges { gap: var(--space-8); }
+    .badges { gap: var(--space-8); margin-top: 0.25rem; } /* заголовок → плашки = 32px, как плашки → кнопка */
 
     .badge { font-size: 0.85rem; padding: var(--space-8) var(--space-16); }
 
@@ -732,7 +734,7 @@
       bottom: auto;
       width: 100%;
       justify-content: center;
-      margin-top: var(--space-32);
+      margin-top: 0; /* зазор даёт gap 32px у .hero__inner, равный зазору заголовок → плашки */
       /* Текст по центру между левым краем кнопки и левым краем круга:
          справа резервируем место под круг, сам круг — absolute. */
       padding: 0.4rem calc(3rem + 0.4rem) 0.4rem 0;
