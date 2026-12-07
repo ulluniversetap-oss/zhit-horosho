@@ -9992,14 +9992,14 @@
   var LEAD_ENDPOINT = 'https://zhit-horosho-leads.ulluniversetap.workers.dev';
 
   // Цели Метрики: общая «lead» на любую успешную заявку + цель формы
-  // (lead_presentation / lead_expert / lead_modal — из data-goal формы,
-  // у окна заявки атрибута нет). В параметрах визита — подпись формы.
+  // (lead_presentation / lead_expert — из data-goal формы; окно заявки —
+  // lead_offer, если открыто из блока акций, иначе lead_modal). В параметрах визита — подпись формы.
   function reachLeadGoal(form, source) {
     try {
       if (typeof ym !== 'function') return;
       var params = { form: source || '' };
       ym(114852857, 'reachGoal', 'lead', params);
-      ym(114852857, 'reachGoal', form.getAttribute('data-goal') || 'lead_modal', params);
+      ym(114852857, 'reachGoal', form.getAttribute('data-goal') || window.__leadGoal || 'lead_modal', params);
     } catch (e) {}
   }
 
@@ -10100,8 +10100,17 @@
       return where + (btn ? ' (кнопка «' + btn + '»)' : '');
     }
     document.addEventListener('click', function (e) {
+      // Цель Метрики «Клик по номеру» — любой tel:-ссылке на сайте.
+      var tel = e.target.closest('a[href^="tel:"]');
+      if (tel && typeof ym === 'function') {
+        try { ym(114852857, 'reachGoal', 'phone_click', { where: describe(tel) }); } catch (err) {}
+      }
       var t = e.target.closest('[onclick*="openLeadModal"]');
-      if (t) window.__leadFrom = describe(t);
+      if (t) {
+        window.__leadFrom = describe(t);
+        // Своя цель Метрики для окна заявки, открытого из блока акций.
+        window.__leadGoal = t.closest('.offers') ? 'lead_offer' : '';
+      }
     }, true);
   })();
 </script>
