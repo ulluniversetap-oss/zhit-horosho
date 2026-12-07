@@ -105,7 +105,7 @@ async function sendToMacro(env, d, request) {
 }
 
 export default {
-  async fetch(request, env, ctx) {
+  async fetch(request, env) {
     const allowed = String(env.ALLOWED_ORIGINS || '')
       .split(',')
       .map((s) => s.trim().replace(/\/$/, ''))
@@ -159,26 +159,29 @@ export default {
         }),
       });
 
-    // Macro отправляем параллельно и не заставляем посетителя ждать.
-    // Если Macro не принял заявку — пишем об этом в ту же группу,
-    // чтобы заявка не потерялась.
-    const macro = sendToMacro(env, d, request)
-      .catch((e) => ({ ok: false, text: String(e && e.message || e) }))
-      .then((r) => {
-        if (r.skipped || r.ok) return;
-        return sendTg(
-          '⚠️ Заявка от ' + esc(d.phone, 30) + ' не попала в Macro CRM' +
-          (r.status ? ' (HTTP ' + r.status + ')' : '') + ': ' + esc(r.text || '', 300)
-        );
-      })
-      .catch(() => {});
-    if (ctx && ctx.waitUntil) ctx.waitUntil(macro);
+    // Сначала ждём ответ Macro (не дольше 8 секунд), затем одним сообщением
+    // отправляем заявку в Telegram со строкой о том, попала ли она в Macro.
+    let macro;
+    try {
+      macro = await Promise.race([
+        sendToMacro(env, d, request),
+        new Promise((r) => setTimeout(() => r({ ok: false, text: 'нет ответа за 8 секунд' }), 8000)),
+      ]);
+    } catch (e) {
+      macro = { ok: false, text: String((e && e.message) || e) };
+    }
+    if (!macro.skipped) {
+      lines.push('');
+      lines.push(
+        macro.ok
+          ? '✅ Добавлена в Macro CRM' + (macro.id ? ' (заявка №' + esc(macro.id, 20) + ')' : '')
+          : '⚠️ Не попала в Macro CRM' + (macro.status ? ' (HTTP ' + macro.status + ')' : '') +
+            ': ' + esc(macro.text || '', 300)
+      );
+    }
 
     const tg = await sendTg(lines.join('\n'));
-    if (!tg.ok) {
-      await macro; // хотя бы Macro пусть отработает
-      return json({ ok: false, error: 'telegram' }, 502, cors);
-    }
+    if (!tg.ok) return json({ ok: false, error: 'telegram' }, 502, cors);
     return json({ ok: true }, 200, cors);
   },
 };
