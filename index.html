@@ -6616,6 +6616,13 @@
   .trust-mini-pic { display: contents; }
 
   .expert-lead__pic { display: contents; }
+
+  /* Заявки: сообщение об ошибке и об успехе под формой */
+  .lead-form-error { margin: 0.6rem 0 0; font-size: 0.85rem; line-height: 1.4; color: #ff8a86; text-align: center; }
+  .lead-modal__form .lead-form-error { color: #d93a36; }
+  .lead-form-success { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.2rem 0; color: #fff; text-align: center; }
+  .lead-form-success strong { font-size: 1.15rem; }
+  .lead-form-success span { font-size: 0.9rem; opacity: 0.8; }
 </style>
 
 <body>
@@ -7275,7 +7282,7 @@
   <div class="leadgen-content">
     <h2>Скачайте презентацию<br />ЖК «Жить хорошо»</h2>
     <p>Подберём актуальные предложения <br class="br-mobile" />под вашу задачу и бюджет<br class="br-mac" /> и проведём <br class="br-mobile" />через всю сделку&nbsp;— от подбора <br class="br-mobile" />программы до одобрения банком.</p>
-    <form class="leadgen-form" onsubmit="return false;">
+    <form class="leadgen-form" data-source="Скачать презентацию (блок «Скачайте презентацию»)" onsubmit="return submitSiteForm(event, this)">
       <input class="leadgen-input" type="text" name="name" placeholder="Ваше имя" />
       <input class="leadgen-input" type="tel" name="phone" placeholder="+7 (999) 999-99-99" inputmode="tel" autocomplete="tel" maxlength="18" />
       <button type="submit" class="leadgen-submit">
@@ -7399,7 +7406,7 @@
       </div>
     </div>
 
-    <form class="expert-lead__form" onsubmit="return false;">
+    <form class="expert-lead__form" data-source="Подбор с экспертом (блок после «Планировок»)" onsubmit="return submitSiteForm(event, this)">
       <input class="leadgen-input" type="text" name="name" placeholder="Имя" />
       <input class="leadgen-input" type="tel" name="phone" placeholder="+7 (999) 999-99-99" inputmode="tel" autocomplete="tel" maxlength="18" />
       <button type="submit" class="leadgen-submit">
@@ -7666,7 +7673,7 @@
       </div>
     </div>
 
-    <form class="expert-lead__form" onsubmit="return false;">
+    <form class="expert-lead__form" data-source="Подбор с экспертом (блок после «Галереи»)" onsubmit="return submitSiteForm(event, this)">
       <input class="leadgen-input" type="text" name="name" placeholder="Имя" />
       <input class="leadgen-input" type="tel" name="phone" placeholder="+7 (999) 999-99-99" inputmode="tel" autocomplete="tel" maxlength="18" />
       <button type="submit" class="leadgen-submit">
@@ -8772,14 +8779,25 @@
 
   function submitLeadModal(event) {
     event.preventDefault();
+    const form = event.target;
     const body = document.getElementById('leadModalBody');
     if (!body) return false;
-    body.innerHTML =
-      '<div class="lead-modal__success">' +
-        '<div class="lead-modal__success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
-        '<h3>Заявка отправлена</h3>' +
-        '<p>Спасибо! Менеджер отдела продаж свяжется с вами в выбранное время.</p>' +
-      '</div>';
+    const btn = form.querySelector('button[type="submit"]');
+    sendSiteLead({
+      source: 'Окно заявки ← ' + (window.__leadFrom || 'неизвестно'),
+      name: form.elements.name.value,
+      phone: form.elements.phone.value,
+      email: form.elements.email.value,
+      callback: form.elements.callback.value
+    }, btn, form).then(function (ok) {
+      if (!ok) return;
+      body.innerHTML =
+        '<div class="lead-modal__success">' +
+          '<div class="lead-modal__success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
+          '<h3>Заявка отправлена</h3>' +
+          '<p>Спасибо! Менеджер отдела продаж свяжется с вами в выбранное время.</p>' +
+        '</div>';
+    });
     return false;
   }
 
@@ -9784,6 +9802,99 @@
   }, { rootMargin: '400px 0px' });
   vids.forEach(function (v) { io.observe(v); });
 })();
+</script>
+
+<script>
+  // Заявки с сайта → Telegram-группа через Cloudflare Worker (см. worker/README.md).
+  // Токен бота на сайте не хранится — только адрес воркера.
+  var LEAD_ENDPOINT = 'https://zhit-horosho-leads.ulluniversetap.workers.dev';
+
+  function sendSiteLead(data, btn, form) {
+    var old = form.querySelector('.lead-form-error');
+    if (old) old.remove();
+    function fail(text) {
+      var p = document.createElement('p');
+      p.className = 'lead-form-error';
+      p.textContent = text;
+      form.appendChild(p);
+      return false;
+    }
+    var digits = String(data.phone || '').replace(/\D/g, '');
+    if (digits.length < 11) return Promise.resolve(fail('Проверьте номер телефона'));
+    if (!LEAD_ENDPOINT) {
+      console.error('LEAD_ENDPOINT не задан — заявка не отправлена');
+      return Promise.resolve(fail('Не удалось отправить заявку. Позвоните нам: +7 (844) 220-40-82'));
+    }
+    var label = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.style.opacity = '0.7'; }
+    var q = location.search.replace(/^\?/, '');
+    var payload = Object.assign({
+      page: location.origin + location.pathname,
+      utm: q ? decodeURIComponent(q).slice(0, 300) : '',
+      website: (form.querySelector('.lead-hp') || {}).value || ''
+    }, data);
+    return fetch(LEAD_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.ok && j.ok) return true;
+        throw new Error('bad response');
+      });
+    }).catch(function () {
+      if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.innerHTML = label; }
+      return fail('Не удалось отправить заявку. Попробуйте ещё раз или позвоните: +7 (844) 220-40-82');
+    });
+  }
+
+  // Формы «Скачать презентацию» и «Подбор квартиры с экспертом».
+  function submitSiteForm(event, form) {
+    event.preventDefault();
+    var btn = form.querySelector('button[type="submit"]');
+    sendSiteLead({
+      source: form.getAttribute('data-source') || 'Форма на сайте',
+      name: form.elements.name ? form.elements.name.value : '',
+      phone: form.elements.phone ? form.elements.phone.value : ''
+    }, btn, form).then(function (ok) {
+      if (!ok) return;
+      var msg = document.createElement('div');
+      msg.className = 'lead-form-success';
+      msg.innerHTML = '<strong>Заявка отправлена</strong><span>Спасибо! Мы свяжемся с вами в ближайшее время.</span>';
+      form.replaceWith(msg);
+    });
+    return false;
+  }
+</script>
+
+<script>
+  // Запоминаем, с какой кнопки открыли окно заявки — уходит в Telegram в поле «Форма».
+  (function () {
+    function txt(el) { return el ? (el.innerText || el.textContent).replace(/[→\s]+/g, ' ').trim().slice(0, 70) : ''; }
+    function describe(t) {
+      var btn = t.matches('button, a') ? txt(t) : '';
+      var where = '';
+      if (t.closest('#mobileNav')) where = 'Мобильное меню';
+      else if (t.closest('.header')) where = 'Шапка сайта';
+      else if (t.closest('.hero')) where = 'Главный экран';
+      else if (t.closest('.apt-picker')) {
+        where = 'Выбор квартиры';
+        var c = t.closest('.apt-picker__card'); if (c) where += ': ' + txt(c.querySelector('.apt-picker__card-title'));
+      } else if (t.closest('.article-modal')) where = 'Статья: ' + txt(document.querySelector('.article-modal__title'));
+      else {
+        var sec = t.closest('section');
+        var h = sec && sec.querySelector('h2');
+        where = h ? txt(h) : (sec && sec.id) || 'страница';
+        var card = t.closest('.offers-card, .buy-card');
+        if (card) where += ' → ' + txt(card.querySelector('h3, .buy-title'));
+      }
+      return where + (btn ? ' (кнопка «' + btn + '»)' : '');
+    }
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest('[onclick*="openLeadModal"]');
+      if (t) window.__leadFrom = describe(t);
+    }, true);
+  })();
 </script>
 </body>
 </html>
