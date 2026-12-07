@@ -6553,6 +6553,16 @@
        поворот и позиционирование, чтобы надпись «Обновлён» стояла ровно. */
     .leadgen-mockup .pdf-badge img { position: static; top: auto; left: auto; right: auto; width: 100%; height: 100%; transform: none; }
   }
+
+  /* Мобилка: «Выгодные условия» без белой подложки, светлые карточки — белые */
+  @media (max-width: 640px) {
+    .offers-panel { background: transparent; padding: 0; }
+    .offers .oc--light {
+      background: radial-gradient(75% 60% at 100% 100%, rgba(240,61,58,.12) 0%, rgba(240,61,58,0) 70%), #ffffff;
+    }
+    .offers .oc--light:hover { background-color: #ffffff; }
+    .block-gap:has(+ .offers), .offers + .block-gap { height: 2rem; }
+  }
 </style>
 
 <body>
