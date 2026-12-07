@@ -6824,6 +6824,17 @@
     font-weight: 300;
     text-anchor: middle;
   }
+
+  /* Окно «Заявка отправлена»: кнопка «Хорошо» и ссылка на презентацию. */
+  .lead-modal__success .lead-modal__ok { width: 100%; margin-top: var(--space-8); }
+  .lead-modal__success .lead-modal__link {
+    color: var(--accent, #F03D3A);
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
 </style>
 
 <body>
@@ -8962,9 +8973,15 @@
   // отправки (нет бэкенда — как и у остальных форм на сайте, просто
   // без onsubmit="return false" в тишину: подменяем контент на
   // «спасибо», чтобы у пользователя было ощущение, что заявка ушла).
+  // Исходная разметка формы окна — чтобы после «Заявка отправлена»
+  // следующее открытие снова показывало форму, а не старое сообщение.
+  var LEAD_MODAL_FORM_HTML = null;
   function openLeadModal() {
     const overlay = document.getElementById('leadModalOverlay');
     if (!overlay) return;
+    const body = document.getElementById('leadModalBody');
+    if (body && LEAD_MODAL_FORM_HTML === null) LEAD_MODAL_FORM_HTML = body.innerHTML;
+    if (body && body.querySelector('.lead-modal__success')) body.innerHTML = LEAD_MODAL_FORM_HTML;
     overlay.classList.add('is-open');
     document.body.style.overflow = 'hidden';
   }
@@ -8975,6 +8992,25 @@
     if (!overlay) return;
     overlay.classList.remove('is-open');
     document.body.style.overflow = '';
+  }
+
+  // Окно «Заявка отправлена» — общее для всех форм сайта.
+  // extraHtml — доп. строка (например, ссылка на презентацию).
+  function showLeadSuccess(text, extraHtml) {
+    const overlay = document.getElementById('leadModalOverlay');
+    const body = document.getElementById('leadModalBody');
+    if (!overlay || !body) return;
+    if (LEAD_MODAL_FORM_HTML === null) LEAD_MODAL_FORM_HTML = body.innerHTML;
+    body.innerHTML =
+      '<div class="lead-modal__success">' +
+        '<div class="lead-modal__success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
+        '<h3 id="leadModalTitle">Заявка отправлена</h3>' +
+        '<p>' + text + '</p>' +
+        (extraHtml || '') +
+        '<button type="button" class="lead-modal__submit lead-modal__ok" onclick="closeLeadModal()">Хорошо</button>' +
+      '</div>';
+    overlay.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
   }
 
   function formatLeadModalPhone(el) {
@@ -9004,12 +9040,7 @@
       callback: form.elements.callback.value
     }, btn, form).then(function (ok) {
       if (!ok) return;
-      body.innerHTML =
-        '<div class="lead-modal__success">' +
-          '<div class="lead-modal__success-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>' +
-          '<h3>Заявка отправлена</h3>' +
-          '<p>Спасибо! Менеджер отдела продаж свяжется с вами в выбранное время.</p>' +
-        '</div>';
+      showLeadSuccess('Спасибо! Менеджер отдела продаж свяжется с вами в выбранное время.');
     });
     return false;
   }
@@ -10092,16 +10123,16 @@
       phone: form.elements.phone ? form.elements.phone.value : ''
     }, btn, form).then(function (ok) {
       if (!ok) { if (win) win.close(); return; }
-      var msg = document.createElement('div');
-      msg.className = 'lead-form-success';
+      // Форма остаётся на месте пустой, сообщение — во всплывающем окне.
+      form.reset();
+      if (btn) { btn.disabled = false; btn.style.opacity = ''; }
       if (url) {
         if (win) win.location.href = url;
-        msg.innerHTML = '<strong>Заявка отправлена</strong>' +
-          '<span>Презентация открылась в новом окне. Если окно не открылось, <a href="' + url + '" target="_blank" rel="noopener">откройте презентацию по ссылке</a>.</span>';
+        showLeadSuccess('Презентация открылась в новом окне.',
+          '<a class="lead-modal__link" href="' + url + '" target="_blank" rel="noopener">Если окно не открылось — откройте презентацию по ссылке</a>');
       } else {
-        msg.innerHTML = '<strong>Заявка отправлена</strong><span>Спасибо! Мы свяжемся с вами в ближайшее время.</span>';
+        showLeadSuccess('Спасибо! Эксперт отдела продаж свяжется с вами в ближайшее время.');
       }
-      form.replaceWith(msg);
     });
     return false;
   }
