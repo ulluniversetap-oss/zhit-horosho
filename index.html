@@ -6799,6 +6799,31 @@
   @media (min-width: 901px) {
     .scenarios, .scenario-mini, .trust-mini { top: calc(var(--dcap, 4.3rem) + 1.8rem); }
   }
+
+  /* Плашка «Обновлен <дата>» на макете презентации: круг — картинка,
+     подпись — SVG-текст поверх в тех же координатах (viewBox 239). */
+  /* Подпись повторяет коробку и поворот картинки круга: на ПК её задаёт
+     общее правило .leadgen-mockup img (rotate 14deg), до 1100px оно
+     сброшено — там и подпись стоит ровно. */
+  .pdf-badge .pdf-badge__text {
+    position: absolute;
+    top: -18%;
+    right: calc(-14% + 30px);
+    width: 100%;
+    height: 100%;
+    transform: rotate(14deg);
+    pointer-events: none;
+  }
+  @media (max-width: 1100px) {
+    .pdf-badge .pdf-badge__text { top: 0; left: 0; right: auto; width: 100%; height: 100%; transform: none; }
+  }
+  .pdf-badge__text text {
+    fill: #fff;
+    font-family: 'Onest', sans-serif;
+    font-size: 19px;
+    font-weight: 300;
+    text-anchor: middle;
+  }
 </style>
 
 <body>
@@ -7478,7 +7503,13 @@
   <div class="leadgen-mockup">
     <img src="assets/images/presentation-mockup.webp" alt="Презентация ЖК «Жить хорошо»" loading="lazy" decoding="async" />
     <div class="pdf-badge">
-      <img src="assets/icons/pdf-badge.svg" alt="Обновлён 14.09.26" />
+      <img src="assets/icons/pdf-badge-base.svg" alt="" />
+      <!-- Подпись поверх круга живым текстом: дату раз в 2 недели
+           подставляет скрипт «Дата обновления презентации» внизу страницы. -->
+      <svg class="pdf-badge__text" viewBox="0 0 239 239" role="img" aria-label="Презентация обновлена 14.09.26">
+        <text x="117.4" y="114">Обновлен</text>
+        <text x="119.7" y="145" class="pdf-badge__date">14.09.26</text>
+      </svg>
     </div>
   </div>
 </section>
@@ -10147,5 +10178,25 @@
   })();
 </script>
 <script>(function(t, p) {window.Marquiz ? Marquiz.add([t, p]) : document.addEventListener('marquizLoaded', function() {Marquiz.add([t, p])})})('Widget', {id: "6b114127f5b931000f46c833", position: "left", delay: 1, disableOnMobile: false, disableIfClosed: false, gradientEnabled: true, gradientColor: "#303537", gradientIntensity: 40, titleColor: "#ffffff", hiddenArrowOnMobile: false, autoOpen: 10})</script>
+
+<script>
+  // Дата обновления презентации: каждые 14 дней от 14.09.2026 —
+  // показываем последнюю наступившую дату этого графика (дд.мм.гг).
+  (function () {
+    var el = document.querySelector('.pdf-badge__date');
+    if (!el) return;
+    var DAY = 864e5, STEP = 14;
+    var start = Date.UTC(2026, 8, 14);
+    var now = new Date();
+    var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    var n = Math.max(0, Math.floor((today - start) / DAY / STEP));
+    var d = new Date(start + n * STEP * DAY);
+    function p(v) { return (v < 10 ? '0' : '') + v; }
+    var txt = p(d.getUTCDate()) + '.' + p(d.getUTCMonth() + 1) + '.' + String(d.getUTCFullYear()).slice(2);
+    el.textContent = txt;
+    var svg = el.ownerSVGElement;
+    if (svg) svg.setAttribute('aria-label', 'Презентация обновлена ' + txt);
+  })();
+</script>
 </body>
 </html>
