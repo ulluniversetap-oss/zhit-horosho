@@ -679,7 +679,12 @@
 
     .mobile-nav__contacts .phone { font-size: 1.3rem; }
 
-    .mobile-nav__contacts .contact-btn { width: 100%; justify-content: space-between; }
+    /* Текст по центру между левым краем кнопки и кругом: круг — absolute,
+       справа резервируется его ширина + отступ. */
+    .mobile-nav__contacts .contact-btn { width: 100%; justify-content: center; padding: 0 calc(3.22rem + 0.5rem) 0 0; }
+    /* Отступ от «Написать в MAX» до кнопки = отступу от линии до номера (2rem; 0.75rem уже даёт gap). */
+    .mobile-nav__contacts .contact-btn { margin-top: 1.25rem; }
+    .mobile-nav__contacts .contact-btn .icon-circle { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); }
 
     /* Пока меню открыто — страница за ним не скроллится. */
     body.nav-open { overflow: hidden; }
