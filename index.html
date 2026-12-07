@@ -7464,7 +7464,7 @@
   <div class="leadgen-content">
     <h2>Скачайте презентацию<br />ЖК «Жить хорошо»</h2>
     <p>Подберём актуальные предложения <br class="br-mobile" />под вашу задачу и бюджет<br class="br-mac" /> и проведём <br class="br-mobile" />через всю сделку&nbsp;— от подбора <br class="br-mobile" />программы до одобрения банком.</p>
-    <form class="leadgen-form" data-source="Скачать презентацию (блок «Скачайте презентацию»)" data-open-url="https://disk.yandex.ru/d/_49bVWgfPS95qg" onsubmit="return submitSiteForm(event, this)">
+    <form class="leadgen-form" data-goal="lead_presentation" data-source="Скачать презентацию (блок «Скачайте презентацию»)" data-open-url="https://disk.yandex.ru/d/_49bVWgfPS95qg" onsubmit="return submitSiteForm(event, this)">
       <input class="leadgen-input" type="text" name="name" placeholder="Ваше имя" />
       <input class="leadgen-input" type="tel" name="phone" placeholder="+7 (999) 999-99-99" inputmode="tel" autocomplete="tel" maxlength="18" />
       <button type="submit" class="leadgen-submit">
@@ -7588,7 +7588,7 @@
       </div>
     </div>
 
-    <form class="expert-lead__form" data-source="Подбор с экспертом (блок после «Планировок»)" onsubmit="return submitSiteForm(event, this)">
+    <form class="expert-lead__form" data-goal="lead_expert" data-source="Подбор с экспертом (блок после «Планировок»)" onsubmit="return submitSiteForm(event, this)">
       <input class="leadgen-input" type="text" name="name" placeholder="Имя" />
       <input class="leadgen-input" type="tel" name="phone" placeholder="+7 (999) 999-99-99" inputmode="tel" autocomplete="tel" maxlength="18" />
       <button type="submit" class="leadgen-submit">
@@ -7855,7 +7855,7 @@
       </div>
     </div>
 
-    <form class="expert-lead__form" data-source="Подбор с экспертом (блок после «Галереи»)" onsubmit="return submitSiteForm(event, this)">
+    <form class="expert-lead__form" data-goal="lead_expert" data-source="Подбор с экспертом (блок после «Галереи»)" onsubmit="return submitSiteForm(event, this)">
       <input class="leadgen-input" type="text" name="name" placeholder="Имя" />
       <input class="leadgen-input" type="tel" name="phone" placeholder="+7 (999) 999-99-99" inputmode="tel" autocomplete="tel" maxlength="18" />
       <button type="submit" class="leadgen-submit">
@@ -9991,6 +9991,18 @@
   // Токен бота на сайте не хранится — только адрес воркера.
   var LEAD_ENDPOINT = 'https://zhit-horosho-leads.ulluniversetap.workers.dev';
 
+  // Цели Метрики: общая «lead» на любую успешную заявку + цель формы
+  // (lead_presentation / lead_expert / lead_modal — из data-goal формы,
+  // у окна заявки атрибута нет). В параметрах визита — подпись формы.
+  function reachLeadGoal(form, source) {
+    try {
+      if (typeof ym !== 'function') return;
+      var params = { form: source || '' };
+      ym(114852857, 'reachGoal', 'lead', params);
+      ym(114852857, 'reachGoal', form.getAttribute('data-goal') || 'lead_modal', params);
+    } catch (e) {}
+  }
+
   function sendSiteLead(data, btn, form) {
     var old = form.querySelector('.lead-form-error');
     if (old) old.remove();
@@ -10021,7 +10033,7 @@
       body: JSON.stringify(payload)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (r.ok && j.ok) return true;
+        if (r.ok && j.ok) { reachLeadGoal(form, data.source); return true; }
         throw new Error('bad response');
       });
     }).catch(function () {
