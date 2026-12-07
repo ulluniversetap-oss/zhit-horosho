@@ -6692,9 +6692,9 @@
     }
     .header.is-stuck {
       padding-top: 0.6rem;
-      background: rgba(14, 17, 24, 0.9);
-      -webkit-backdrop-filter: blur(14px);
-      backdrop-filter: blur(14px);
+      background: rgba(52, 56, 66, 0.72);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
       box-shadow: 0 0.4rem 1.5rem rgba(0, 0, 0, 0.25);
     }
     /* Шапка вынута из потока — место под неё резервируем в hero,
@@ -6709,6 +6709,61 @@
      верхний край экрана. Высота шапки в прокрученном виде — --mhdr. */
   @media (max-width: 900px) {
     .scenarios, .scenario-mini, .trust-mini { top: var(--mhdr, 4.8rem); }
+  }
+
+  /* ПК: после прокрутки шапка «отрывается» и плавает сверху капсулой
+     с полным закруглением. Вверху страницы — как раньше, в потоке.
+     На её место встаёт .header-spacer той же высоты, чтобы главный
+     экран не прыгал. Hero поднят по z-index — капсула над всеми блоками. */
+  .header-spacer { display: none; }
+  @keyframes header-drop {
+    from { transform: translateY(-140%); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+  @media (min-width: 901px) {
+    .hero { z-index: 90; }
+    .header.is-stuck + .header-spacer { display: block; height: var(--hdr-h, 4.3rem); flex-shrink: 0; }
+    .header.is-stuck {
+      position: fixed;
+      z-index: 90;
+      top: 0.9rem;
+      left: max(var(--space-57_6), calc((100vw - 1920px) / 2 + var(--space-57_6)));
+      right: max(var(--space-57_6), calc((100vw - 1920px) / 2 + var(--space-57_6)));
+      box-sizing: border-box;
+      padding: 0.45rem 0.45rem 0.45rem 1.6rem;
+      border-radius: 999px;
+      background: rgba(52, 56, 66, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 0.6rem 2.4rem rgba(0, 0, 0, 0.28);
+      animation: header-drop .45s cubic-bezier(.2, .8, .2, 1);
+    }
+    .header.is-stuck .logo-svg { height: 3rem; }
+    .header.is-stuck .nav ul {
+      height: 3.2rem;
+      background: transparent;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+    .header.is-stuck .phone { font-size: 1.05rem; }
+    .header.is-stuck .max-link { font-size: 0.82rem; color: #FF8C89; }
+    .header.is-stuck .phone-block { gap: 0.1rem; }
+    .header.is-stuck .contact-btn { height: 3.2rem; }
+    .header.is-stuck .contact-btn .icon-circle,
+    .header.is-stuck .contact-btn::before { width: 2.5rem; height: 2.5rem; }
+    /* Якорные переходы не прячут заголовок блока под капсулой. */
+    html { scroll-padding-top: 6rem; }
+  }
+  @media (min-width: 901px) and (prefers-reduced-motion: reduce) {
+    .header.is-stuck { animation: none; }
+  }
+
+  /* ПК: sticky-карточки («Сценарии жизни», «Почему мы») встают под
+     плавающую капсулу шапки, а не под верхний край экрана.
+     --dcap — высота капсулы, её выставляет скрипт шапки. */
+  @media (min-width: 901px) {
+    .scenarios, .scenario-mini, .trust-mini { top: calc(var(--dcap, 4.3rem) + 1.8rem); }
   }
 </style>
 
@@ -10009,7 +10064,24 @@
   (function () {
     var h = document.querySelector('.header');
     if (!h) return;
-    function upd() { h.classList.toggle('is-stuck', (window.pageYOffset || document.documentElement.scrollTop) > 16); }
+    // Место под шапку на ПК, пока она плавает капсулой.
+    var sp = document.createElement('div');
+    sp.className = 'header-spacer';
+    sp.setAttribute('aria-hidden', 'true');
+    h.insertAdjacentElement('afterend', sp);
+    var bottom = 140;
+    function upd() {
+      var y = window.pageYOffset || document.documentElement.scrollTop;
+      var desk = window.innerWidth > 900;
+      if (desk && !h.classList.contains('is-stuck')) {
+        document.documentElement.style.setProperty('--hdr-h', h.offsetHeight + 'px');
+        bottom = h.offsetTop + h.offsetHeight;
+      }
+      // На ПК капсула появляется, когда обычная шапка уже ушла за экран.
+      h.classList.toggle('is-stuck', y > (desk ? bottom + 40 : 16));
+      if (desk && h.classList.contains('is-stuck')) document.documentElement.style.setProperty('--dcap', h.offsetHeight + 'px');
+    }
+    window.addEventListener('resize', upd);
     // Высота шапки в прокрученном виде — под неё встают sticky-карточки.
     h.addEventListener('transitionend', function () {
       if (h.classList.contains('is-stuck')) document.documentElement.style.setProperty('--mhdr', h.offsetHeight + 'px');
