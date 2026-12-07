@@ -111,6 +111,10 @@ jobs:
             test ! -L block2-v4.html
             cp block2-v4.html .publish/block2-v4.html
           fi
+          if [[ -f offers-preview.html ]]; then
+            test ! -L offers-preview.html
+            cp offers-preview.html .publish/offers-preview.html
+          fi
           rsync -rlt \
             --exclude='.git/' \
             --exclude='.env*' \
