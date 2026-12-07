@@ -6607,6 +6607,8 @@
   .scenario-mini-pic { display: contents; }
 
   .trust-mini-pic { display: contents; }
+
+  .expert-lead__pic { display: contents; }
 </style>
 
 <body>
@@ -6614,7 +6616,7 @@
 <div class="custom-scrollbar" aria-hidden="true"><div class="custom-scrollbar-thumb"></div></div>
 
 <section class="hero">
-  <video class="hero__bg" src="assets/videos/videozhit.mp4" poster="assets/images/hero-poster.jpg" autoplay muted loop playsinline disablepictureinpicture disableRemotePlayback controlsList="nodownload noplaybackrate nofullscreen"></video>
+  <video class="hero__bg" poster="assets/images/hero-poster.jpg" autoplay muted loop playsinline disablepictureinpicture disableRemotePlayback controlsList="nodownload noplaybackrate nofullscreen"><source src="assets/videos/videozhit-mobile.mp4" type="video/mp4" media="(max-width: 900px)" /><source src="assets/videos/videozhit.mp4" type="video/mp4" /></video>
   <div class="hero__overlay"></div>
 
   <div class="hero__inner">
@@ -7645,7 +7647,7 @@
 <div class="block-gap"></div>
 
 <section class="expert-lead">
-  <img class="expert-lead__bg" src="assets/images/family-lead-bg.webp" alt="" />
+  <picture class="expert-lead__pic"><source media="(max-width: 900px)" srcset="assets/images/family-lead-bg-mobile.webp" /><img class="expert-lead__bg" src="assets/images/family-lead-bg.webp" alt="" /></picture>
   <div class="expert-lead__inner">
 
     <div class="expert-lead__content">
