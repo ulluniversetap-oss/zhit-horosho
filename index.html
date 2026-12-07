@@ -6623,6 +6623,7 @@
   .lead-form-success { display: flex; flex-direction: column; gap: 0.35rem; padding: 1.2rem 0; color: #fff; text-align: center; }
   .lead-form-success strong { font-size: 1.15rem; }
   .lead-form-success span { font-size: 0.9rem; opacity: 0.8; }
+  .lead-form-success a { color: inherit; text-decoration: underline; }
 </style>
 
 <body>
@@ -7282,7 +7283,7 @@
   <div class="leadgen-content">
     <h2>Скачайте презентацию<br />ЖК «Жить хорошо»</h2>
     <p>Подберём актуальные предложения <br class="br-mobile" />под вашу задачу и бюджет<br class="br-mac" /> и проведём <br class="br-mobile" />через всю сделку&nbsp;— от подбора <br class="br-mobile" />программы до одобрения банком.</p>
-    <form class="leadgen-form" data-source="Скачать презентацию (блок «Скачайте презентацию»)" onsubmit="return submitSiteForm(event, this)">
+    <form class="leadgen-form" data-source="Скачать презентацию (блок «Скачайте презентацию»)" data-open-url="https://disk.yandex.ru/d/_49bVWgfPS95qg" onsubmit="return submitSiteForm(event, this)">
       <input class="leadgen-input" type="text" name="name" placeholder="Ваше имя" />
       <input class="leadgen-input" type="tel" name="phone" placeholder="+7 (999) 999-99-99" inputmode="tel" autocomplete="tel" maxlength="18" />
       <button type="submit" class="leadgen-submit">
@@ -9852,15 +9853,30 @@
   function submitSiteForm(event, form) {
     event.preventDefault();
     var btn = form.querySelector('button[type="submit"]');
+    var url = form.getAttribute('data-open-url');
+    // Окно открываем сразу, пока идёт «клик пользователя» — иначе браузеры
+    // блокируют всплывающее окно после асинхронной отправки.
+    var win = null;
+    var phoneOk = String(form.elements.phone ? form.elements.phone.value : '').replace(/\D/g, '').length >= 11;
+    if (url && phoneOk) {
+      win = window.open('', '_blank');
+      if (win) { try { win.opener = null; } catch (e) {} }
+    }
     sendSiteLead({
       source: form.getAttribute('data-source') || 'Форма на сайте',
       name: form.elements.name ? form.elements.name.value : '',
       phone: form.elements.phone ? form.elements.phone.value : ''
     }, btn, form).then(function (ok) {
-      if (!ok) return;
+      if (!ok) { if (win) win.close(); return; }
       var msg = document.createElement('div');
       msg.className = 'lead-form-success';
-      msg.innerHTML = '<strong>Заявка отправлена</strong><span>Спасибо! Мы свяжемся с вами в ближайшее время.</span>';
+      if (url) {
+        if (win) win.location.href = url;
+        msg.innerHTML = '<strong>Заявка отправлена</strong>' +
+          '<span>Презентация открылась в новом окне. Если окно не открылось, <a href="' + url + '" target="_blank" rel="noopener">откройте презентацию по ссылке</a>.</span>';
+      } else {
+        msg.innerHTML = '<strong>Заявка отправлена</strong><span>Спасибо! Мы свяжемся с вами в ближайшее время.</span>';
+      }
       form.replaceWith(msg);
     });
     return false;
