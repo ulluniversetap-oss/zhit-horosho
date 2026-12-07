@@ -9756,7 +9756,7 @@
     var thumbs = [].slice.call(root.querySelectorAll('.gal-thumb'));
     var lb = document.getElementById('galLightbox');
     var lbImg = lb.querySelector('.gal-lb-img'), lbCap = lb.querySelector('.gal-lb-cap');
-    var idx = 0, fadeTimer = null;
+    var idx = 0, fadeTimer = null, seq = 0;
     function src(i) { return 'assets/images/gal-' + ('0' + (i + 1)).slice(-2) + '.webp'; }
     function pad(n) { return ('0' + n).slice(-2); }
     function show(i, instant) {
@@ -9764,13 +9764,24 @@
       thumbs.forEach(function (t, k) { t.classList.toggle('is-active', k === idx); });
       count.innerHTML = '<b>' + pad(idx + 1) + '</b> / ' + pad(total);
       tag.textContent = labels[idx];
-      var apply = function () {
-        main.src = src(idx);
-        main.alt = 'Рендер ЖК «Жить хорошо»: ' + labels[idx];
-        main.classList.remove('is-fading');
-      };
+      // Смена кадра: гасим текущий, параллельно грузим и декодируем
+      // новый; проявляем только когда новый готов и старый уже погас —
+      // иначе на долю секунды снова мелькает старая картинка.
+      var my = ++seq, next = src(idx), alt = 'Рендер ЖК «Жить хорошо»: ' + labels[idx];
+      function ready(img) { return img.decode ? img.decode().catch(function () {}) : Promise.resolve(); }
       clearTimeout(fadeTimer);
-      if (instant) apply(); else { main.classList.add('is-fading'); fadeTimer = setTimeout(apply, 180); }
+      if (instant) { main.src = next; main.alt = alt; main.classList.remove('is-fading'); }
+      else {
+        main.classList.add('is-fading');
+        var pre = new Image(); pre.src = next;
+        Promise.all([ready(pre), new Promise(function (r) { fadeTimer = setTimeout(r, 240); })]).then(function () {
+          if (my !== seq) return;
+          main.src = next; main.alt = alt;
+          return ready(main).then(function () {
+            if (my === seq) main.classList.remove('is-fading');
+          });
+        });
+      }
       var act = thumbs[idx];
       if (act && act.parentNode.scrollWidth > act.parentNode.clientWidth) {
         act.parentNode.scrollTo({ left: act.offsetLeft - 8, behavior: 'smooth' });
