@@ -9069,8 +9069,16 @@
       const heroInner = document.querySelector('.hero__inner');
       if (!header || !cta || !stats || !heroInner) return;
 
+      // Закреплённая шапка (капсула при скролле) висит у верха окна —
+      // её текущий bottom ничего не говорит о раскладке hero. В этом
+      // случае берём распорку .header-spacer: она стоит на исходном
+      // месте шапки и имеет её высоту. Иначе пересчёт по load/resize/
+      // шрифтам во время скролла уносил карточки вниз.
+      const spacer = header.nextElementSibling;
+      const ref = header.classList.contains('is-stuck') && spacer && spacer.classList.contains('header-spacer')
+        ? spacer : header;
       const heroTop = heroInner.getBoundingClientRect().top;
-      const headerBottom = header.getBoundingClientRect().bottom - heroTop;
+      const headerBottom = ref.getBoundingClientRect().bottom - heroTop;
       const ctaTop = cta.getBoundingClientRect().top - heroTop;
       const statsHeight = stats.getBoundingClientRect().height;
 
