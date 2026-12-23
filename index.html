@@ -124,6 +124,15 @@
     font-display: swap;
   }
 
+  /* Большие экраны (4K, ТВ в отделе продаж, вертикальные мониторы шире
+     1920px): верстка рассчитана на 1920px, поэтому выше этой ширины
+     масштабируем корневой размер шрифта вместе с экраном — все размеры
+     в rem (текст, отступы, плашки) растут пропорционально, а контейнеры
+     (max-width: 120rem) растут вместе с ними. 0,8333vw = 16px при 1920px. */
+  @media (min-width: 1921px) {
+    html { font-size: 0.8333vw; }
+  }
+
   * { box-sizing: border-box; }
   body {
     margin: 0;
@@ -201,11 +210,11 @@
     --glass-blur-lg: 22.41px;  /* stat cards / badges — Figma radius 44.81 / 2 */
 
     position: relative;
-    min-height: clamp(640px, 52vw, 900px);
+    min-height: clamp(40rem, 52vw, 56.25rem);
     color: #fff;
     overflow: hidden;
     border-radius: 0;
-    max-width: 1920px;
+    max-width: 120rem;
     margin: 0 auto;
   }
 
@@ -804,7 +813,7 @@
   /* ===== Блок 2: «Семейный дом / Все что нужно / Собственная котельная» ===== */
 .section {
     position: relative;
-    max-width: 1920px;
+    max-width: 120rem;
     margin: 0 auto;
   }
 
@@ -936,7 +945,7 @@
   }
 
   .scenarios-inner {
-    max-width: 1920px;
+    max-width: 120rem;
     margin: 0 auto;
     /* Горизонтальный отступ подложки блока (от края панели до контента)
        увеличен на 60% (27.2px → 43.52px = 2.72rem) по уточнённой просьбе
@@ -1488,7 +1497,7 @@
   }
 
   .offers-inner {
-    max-width: 1920px;
+    max-width: 120rem;
     margin: 0 auto;
     /* По просьбе «одинаковые горизонтальные отступы у всех блоков с
        подложками, как у "Двор без машин"» — было var(--space-27_2)
@@ -1869,7 +1878,7 @@
   }
 
   .layouts-inner {
-    max-width: 1920px;
+    max-width: 120rem;
     margin: 0 auto;
     /* По просьбе «одинаковые горизонтальные отступы у всех блоков с
        подложками, как у "Двор без машин"» — было var(--space-27_2)
@@ -2220,7 +2229,7 @@
   .walk-panel { padding: 0; }
 
   .walk-inner {
-    max-width: 1920px;
+    max-width: 120rem;
     margin: 0 auto;
     padding: 0 var(--space-27_2);
   }
@@ -3495,7 +3504,7 @@
   }
 
   .mcalc-inner {
-    max-width: 1920px;
+    max-width: 120rem;
     margin: 0 auto;
     /* По просьбе «одинаковые горизонтальные отступы у всех блоков с
        подложками, как у "Двор без машин"» — было var(--space-27_2)
@@ -3838,7 +3847,7 @@
   }
 
   .addl-inner {
-    max-width: 1920px;
+    max-width: 120rem;
     margin: 0 auto;
     padding: 0 var(--space-27_2);
   }
@@ -4012,7 +4021,7 @@
   }
 
   .offices-inner {
-    max-width: 1920px;
+    max-width: 120rem;
     margin: 0 auto;
     /* По просьбе «одинаковые горизонтальные отступы у всех блоков с
        подложками, как у "Двор без машин"» — было var(--space-27_2)
@@ -4341,7 +4350,7 @@
   }
 
   .news-inner {
-    max-width: 1920px;
+    max-width: 120rem;
     margin: 0 auto;
     padding: 0 var(--space-27_2);
   }
@@ -4487,7 +4496,7 @@
   }
 
   .footer-inner {
-    max-width: 1920px;
+    max-width: 120rem;
     margin: 0 auto;
     padding: 0 var(--space-27_2);
   }
@@ -5942,7 +5951,7 @@
      (наведение/фокус/клик), остальные сжаты и показывают край заголовка. */
   .buy { position: relative; z-index: 4; margin: 0 1.6875rem; }
   .buy-panel { background: #ffffff; border-radius: 10px; padding: var(--space-64) 0; }
-  .buy-inner { max-width: 1920px; margin: 0 auto; padding: 0 2.72rem; }
+  .buy-inner { max-width: 120rem; margin: 0 auto; padding: 0 2.72rem; }
   .buy-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.92rem; }
   .buy-head .buy-heading { margin: 0 !important; }
   .buy-head .buy-more { flex: none; margin-top: .35rem; }
